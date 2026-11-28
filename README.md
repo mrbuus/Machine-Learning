@@ -16,7 +16,7 @@ knowledge distillation, transformers and Deep Knowledge Tracing. Every notebook 
 
 ```text
 Machine-Learning/
-├── Lab/                 Лаборатори 1–10 (Jupyter notebook)
+├── Lab/                 Лаборатори 1–16 (Jupyter notebook)
 ├── Bie_daalt/           Бие даалт 1–2: Deep Knowledge Tracing
 ├── Lecture/             Лекцийн бодлого (LaTeX)
 ├── Data/                Жижиг өгөгдөл (toy_data.tsv)
@@ -40,8 +40,16 @@ Machine-Learning/
 | **Lab 8** | Ensemble: stacking, out-of-fold, bagging / boosting | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab8/CS308_lab8_B231910012.ipynb) |
 | **Lab 9–10** | Knowledge distillation + **FitNets** (завсрын давхарга) | **T4 GPU** | ~25 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab9-10/CS308_lab9_10_B231910012.ipynb) |
 | **Lab 10** | Transformers: монгол мэдээ ангилал (Eduge, BERT) | **T4 GPU** | ~15 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab10/CS308_lab10_B231910012.ipynb) |
+| **Lab 5–6 (нэмэлт)** | Жижиг CNN: **3 395 параметр**, тест **0.9929** | CPU / T4 | ~2 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab5-6/CS308_lab5_6_small_cnn_B231910012.ipynb) |
+| **Lab 11–12** | COVID-19 хугацааны цуваа: regression → LSTM → Transformer (OWID CSV-г upload хийнэ) | CPU | ~4 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab11-12/CS308_lab11_12_B231910012.ipynb) |
+| **Lab 13** | GNN: монгол худал/үнэн мэдээ ангилах (`mn_covid_news_labeled.csv`-г upload хийнэ) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab13/CS308_lab13_B231910012.ipynb) |
+| **Lab 14** | Q-learning (CartPole): тоглолтын GIF, 8 орчинтой сургалт | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab14/CS308_lab14_B231910012.ipynb) |
+| **Lab 15** | DQN (stable-baselines3) | CPU | ~3 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab15/CS308_lab15_B231910012.ipynb) |
+| **Lab 16** | A2C (stable-baselines3, 8 зэрэг орчин) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab16/CS308_lab16_B231910012.ipynb) |
 
 > **GPU сонгох:** Colab-д notebook нээгээд `Runtime` → `Change runtime type` → **T4 GPU**.
+> Lab 14–16-д Colab дээр эхлээд `!pip install gymnasium stable-baselines3 imageio` ажиллуулна.
+>
 > Lab 4 ба Lab 8-ийн sklearn нь зөвхөн CPU дээр ажилладаг тул GPU сонгох нь тэднийг хурдасгахгүй.
 
 ### Нэмэлт тайлбар
