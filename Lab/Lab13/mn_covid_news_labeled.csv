@@ -1,0 +1,92 @@
+﻿date,source,url,text,label,label_name,label_method,verdict
+2020.02.12,social media voice message (via ikon.mn / ЭМЯ),https://ikon.mn/n/1sma,"Хөвсгөл аймагт нөхцөл байдал хүндэрсэн, хүнсээ базаагаарай, энэ тухай баттай хүн хэллээ",1,fake,ЭМЯ official denial reported by ikon.mn,Худал
+2020.02.12,social media (via factcheck.mn),https://factcheck.mn/post/2330,Саримс нь коронавирусээс хамгаална,1,fake,factcheck.mn verdict,Худал
+2020.02.13,social media (via factcheck.mn),https://factcheck.mn/post/2329,Хөвсгөл аймагт коронавирус илэрсэн,1,fake,factcheck.mn verdict,Худал
+2020.02.13,ikon.mn,https://ikon.mn/n/1sml,"Өчигдөр орой нийгмийн сүлжээгээр худал мэдээлэл тараасан иргэнийг олж тогтоон, шалгаж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.02.19,social media (via factcheck.mn),https://factcheck.mn/post/2327,Хятадад мутацад орсон коронавирус илэрсэн,1,fake,factcheck.mn verdict,Худал
+2020.11.14,ikon.mn,https://ikon.mn/n/21cn,"А.Амбасэлмаа: Шинээр хоёр эмчээс халдвар илэрч, нийт батлагдсан тохиолдол 416 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.11.19,ikon.mn,https://ikon.mn/n/21le,"Өнөөдөр 11:00 цагаас хойш Сэлэнгэд 13 хүний шинжилгээнээс коронавирус илэрч, дотоодын халдвар 86 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.11.29,ikon.mn,https://ikon.mn/n/21x8,"А.Амбасэлмаа: Улаанбаатарт 5, Сэлэнгэд 7, Дархан-Уулд 9, Архангайд 2 тохиолдол нэмэгдэж, дотоодын халдвар 341 бүртгэгдлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.01,ikon.mn,https://ikon.mn/n/2200,Өчигдөр 10 хүний шинжилгээнээс коронавирус илэрч улсын хэмжээнд 801 тохиолдол бүртгэгдэж байна,0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.02,ikon.mn,https://ikon.mn/n/2221,"Сүүлийн 24 цагт Улаанбаатарт 6, Сэлэнгэд 3, Орхонд 2 тохиолдол нэмэгдэж, дотоодын халдвар 369 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.04,ikon.mn,https://ikon.mn/n/2251,"Өчигдөр 12 хүнээс коронавирус илэрч, Монгол Улсад бүртгэгдсэн халдварын нийт тохиолдол 831 болж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.05,ikon.mn,https://ikon.mn/n/226t,"Өчигдөр 11 хүнээс коронавирус илэрч, Монгол Улсад бүртгэгдсэн халдварын нийт тохиолдол 842 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.09,ikon.mn,https://ikon.mn/n/22c3,"А.Амбасэлмаа: Сүүлийн 24 цагт Сэлэнгэ аймгийн гурван иргэн, ХӨСҮТ-ийн хоёр ажилтнаас халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.16,ikon.mn,https://ikon.mn/n/22la,"Өчигдөр нэг хүний шинжилгээнээс коронавирус илэрч, улсын хэмжээнд нийт 918 батлагдсан тохиолдол бүртгэгдэж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.17,ikon.mn,https://ikon.mn/n/22n2,"А.Амбасэлмаа: Улаанбаатарт таван тохиолдол шинээр бүртгэгдэж, дотоодын халдварын тоо 470 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.18,ikon.mn,https://ikon.mn/n/22ok,"БЗД-ийн нэгдсэн эмнэлэгт үүссэн голомтод 18 шинэ тохиолдол бүртгэгдэж, дотоодын халдварын тоо 488 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.19,ikon.mn,https://ikon.mn/n/22pv,"А.Амбасэлмаа: БЗД-ийн голомтоос 6, Франкфуртийн онгоцоор ирсэн 6 зорчигчоос коронавирус илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.20,ikon.mn,https://ikon.mn/n/22qa,"Өчигдөр найман хүний шинжилгээнд коронавирус илэрч, улсын хэмжээнд бүртгэгдсэн нийт тохиолдол 961 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.22,ikon.mn,https://ikon.mn/n/22sw,"А.Амбасэлмаа: БЗД-ийн нэгдсэн эмнэлгээс эхтэй голомтод 13 тохиолдол нэмэгдэж, дотоодын халдварын тоо 544 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.22,ikon.mn,https://ikon.mn/n/22st,"Өчигдөр 13 хүний шинжилгээнд коронавирус илэрч, улсын хэмжээнд 1,006 батлагдсан тохиолдол бүртгэгдэж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.23,ikon.mn,https://ikon.mn/n/22ub,"Өчигдөр 57 хүний шинжилгээнд коронавирус илэрч, улсын хэмжээнд 1,063 батлагдсан тохиолдол бүртгэгдэж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.26,ikon.mn,https://ikon.mn/n/22za,"БЗД-ийн эмнэлгээс эхтэй голомтод 4, ХСҮТ-ийн 2 эмч, тэдний хавьтал 1 хүнээс коронавирусийн халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.27,ikon.mn,https://ikon.mn/n/22zr,"БЗД-ийн эмнэлгээс эхтэй голомтод 38, Франкфуртийн онгоцоор ирсэн нэг хүнд коронавирусийн халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2020.12.30,ikon.mn,https://ikon.mn/n/232c,"XII/30: 20 хүнээс коронавирус илэрч, улсын хэмжээнд батлагдсан тохиолдол 1,195 бүртгэгдэж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.01,ikon.mn,https://ikon.mn/n/234n,"ХӨСҮТ-ийн нэг сувилагч, БЗД-ийн эмнэлгээс гаралтай хоёр, Мөнххада компанийн хоёр ажилтнаас халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.02,ikon.mn,https://ikon.mn/n/2355,"Коронавирусийн халдварын 22 тохиолдол шинээр бүртгэгдсэнээр батлагдсан тохиолдол нийт 1,242 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.03,ikon.mn,https://ikon.mn/n/235r,"Коронавирусийн батлагдсан тохиолдол 21-ээр нэмэгдэж, нийт 1,263 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.04,ikon.mn,https://ikon.mn/n/236f,"23 хүнээс коронавирус илэрч, улсын хэмжээнд батлагдсан тохиолдол 1,286 болж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.06,ikon.mn,https://ikon.mn/n/238y,"41 хүнээс коронавирус илэрч, улсын хэмжээнд батлагдсан тохиолдол 1,349 болж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.08,ikon.mn,https://ikon.mn/n/23c4,"Нийслэл дэх халдварын голомтуудад 31 тохиолдол нэмэгдэж, Цэргийн төв эмнэлгийн хоёр ажилтнаас халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.08,gogo.mn,https://gogo.mn/r/j18d4,"Баянгол дүүргийн 5,6-р хорооны нутаг дэвсгэрт коронавирусийн халдвар голомтлон гарсан тул хөдөлгөөнийг хязгаарлаж, 20 мянга гаруй иргэнийг шинжилгээнд хамруулж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.01.15,ikon.mn,https://ikon.mn/n/23ln,"12 тохиолдол шинээр батлагдсанаар, улсын хэмжээнд нийт өвчлөлийн тоо 1,491 болж байна",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.02.05,social media (via factcheck.mn),https://factcheck.mn/post/3884,САЙХАН МЭДЭЭ: ОХУ-ын бүтээсэн 100 хувь үр дүнтэй вакциныг Монголчуудад хийлгүүлнэ,1,fake,factcheck.mn verdict,Ташаа
+2021.02.10,ikon.mn,https://ikon.mn/n/24jl,"54 хүнээс халдвар илэрч, улсын хэмжээнд бүртгэгдсэн нийт тохиолдол 2,174 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.02.17,social media (via factcheck.mn),https://factcheck.mn/post/3945,Вакцин хийнэ гэдэг чинь хүний дархлалын системийг сөнөөнө гэсэн үг,1,fake,factcheck.mn verdict,Худал
+2021.02.19,social media (via factcheck.mn),https://factcheck.mn/post/3958,ДЭМБ-ын хүлээн зөвшөөрсөн 3 вакциныг авах бололцоо бий,1,fake,factcheck.mn verdict,Худал
+2021.02.21,social media (via factcheck.mn),https://factcheck.mn/post/3968,Ковидын халдвар Манайд 2019 оны 11 сард орж ирсэн гэдэг нь нотлогджээ,1,fake,factcheck.mn verdict,Худал
+2021.02.22,social media (via factcheck.mn),https://factcheck.mn/post/3979,Өнөөдөр орой 23:00 цаг орчимд БНХАУ-аас Файзер вакцин ирнэ,1,fake,factcheck.mn verdict,Ташаа
+2021.03.09,social media (via factcheck.mn),https://factcheck.mn/post/4024,"КОВИД-ын вакцины дараа сувилагч бүсэлхийнээс доош мэдээгүй болсон, Онцгойгийн ажилтны зүрх хаагдсан",1,fake,factcheck.mn verdict,Худал
+2021.03.12,social media (via factcheck.mn),https://factcheck.mn/post/4042,Монголд АстраЗенека вакциныг түр хойшлууллаа,1,fake,factcheck.mn verdict,Худал
+2021.04.06,ikon.mn,https://ikon.mn/n/26i1,"ЭМЯ: 831 хүнээс коронавирусийн халдвар илэрч, улсын хэмжээнд бүртгэгдсэн тохиолдол 11,651 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.04.21,ikon.mn,https://ikon.mn/n/271q,"ЭМЯ: 1,169 хүнээс коронавирусийн халдвар илэрч, улсын хэмжээнд бүртгэгдсэн тохиолдол 25,364 боллоо",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.06.07,ikon.mn,https://ikon.mn/n/28pq,"Хүүхдийг шүлсдэж үнсэхгүй байхыг зөвлөлөө. ЭМЯ-ны мэдээллээр сүүлийн 14 хоногт 0-17 насны 2,661 хүүхэд коронавирусийн халдварт өртжээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.06.19,ikon.mn,https://ikon.mn/n/296b,"Шинээр 2,635 хүнээс коронавирусийн халдвар илэрлээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.07.06,social media (via factcheck.mn),https://factcheck.mn/post/4692,Хүүхдүүд коронагаас биш вакцинаас болж үхэх нь 50 дахин их,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2021.07.11,social media (via factcheck.mn),https://factcheck.mn/post/4708,"mRNA, vector дээр суурилсан вакцин хүний генд онцгой өөрчлөлт оруулна",1,fake,factcheck.mn verdict,Худал
+2021.07.17,social media (via factcheck.mn),https://factcheck.mn/post/4720,БиоНТех вакцинаас 10 дахин муу-хор шахуулчихжээ,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2021.07.21,social media (via factcheck.mn),https://factcheck.mn/post/4740,Хятад өөрийн үйлдвэрлэсэн бүх вакцинаасаа татгалзчихсан,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2021.07.23,social media (via factcheck.mn),https://factcheck.mn/post/4773,"Маск, шинжилгээ, вакцинаараа коронавирусыг тараасан",1,fake,factcheck.mn verdict,Ташаа
+2021.07.23,social media (via factcheck.mn),https://factcheck.mn/post/4772,Европын 3 эм Ковидын вируст сайн үйлчилж байна,1,fake,factcheck.mn verdict,Ташаа
+2021.07.28,social media (via factcheck.mn),https://factcheck.mn/post/4799,"Украины хэрэглэсэн вакцин манайтай адил, огт үр дүн өгөөгүй",1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2021.07.30,social media (via factcheck.mn),https://factcheck.mn/post/4808,Пфайзер вакцины дараах үхэл Японд 751 хүрлээ,1,fake,factcheck.mn verdict,Худал
+2021.08.03,social media (via factcheck.mn),https://factcheck.mn/post/4816,"Нас барсан хүмүүсийн 86,5% нь Хятад вакцин хийлгэсэн байсан",1,fake,factcheck.mn verdict,Худал
+2021.09.05,ikon.mn,https://ikon.mn/n/2bb2,"COVID-19: Улаанбаатарт 527, орон нутагт 2,213 тохиолдол шинээр батлагдаж, зургаан хүн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_cases),
+2021.09.17,gogo.mn,https://gogo.mn/r/8x4xx,ЭМЯ 22:00 цагаас хойш хязгаарлалт тогтоовол халдварын тархалтыг 20 хувиар хумина,0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.09.19,ikon.mn,https://ikon.mn/n/2ca8,"Шинээр 2,519 иргэн COVID-19 халдвараар өвчилж, 18 хүн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_cases),
+2021.10.05,ikon.mn,https://ikon.mn/n/2cec,ЭМЯ-наас танилцуулдаг КОВИД-19-ийн статистик мэдээлэл дотоодод болон гадаадад зөрүүтэй мэдээлэгдэж байна,0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet,
+2021.10.10,ikon.mn,https://ikon.mn/n/2ce9,"Шинээр 2,225 хүнээс коронавирусийн халдвар илэрч, 15 иргэн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2021.10.31,ikon.mn,https://ikon.mn/n/2db1,"Улсын хэмжээнд шинээр 921 хүн халдвар авсан нь PCR-аар батлагдаж, 11 иргэн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2021.11.14,ikon.mn,https://ikon.mn/n/2dnl,"Шинээр 1,021 хүн халдвар авсан нь PCR-аар батлагдаж, 10 иргэн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2021.12.31,social media (via factcheck.mn),https://factcheck.mn/post/5268,Ковидын тахлыг хүн удирддаг,1,fake,factcheck.mn verdict,Худал
+2022.01.14,social media (via factcheck.mn),https://factcheck.mn/post/5306,1 ба 3-р бүлгийн цустай хүмүүс Альфа антигентэй,1,fake,factcheck.mn verdict,Худал
+2022.01.15,social media (via factcheck.mn),https://factcheck.mn/post/5313,"Омикроны үед витамин Д-г 4000, С-г 1000 мг-аар уух нь ЭМЯ-ны зөвлөгөө",1,fake,factcheck.mn verdict,Үндэслэлгүй
+2022.01.16,ikon.mn,https://ikon.mn/n/2fpr,"Шинээр 2,279 хүн халдвар авсан нь батлагдаж, гурван иргэн нас баржээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2022.01.17,social media (via factcheck.mn),https://factcheck.mn/post/5319,Вакцины 4 дэх тун дархлааг улам сулруулна,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2022.01.27,social media (via factcheck.mn),https://factcheck.mn/post/5384,Дэлхийн улсууд вакцинаа зогсоосон,1,fake,factcheck.mn verdict,Худал
+2022.01.30,ikon.mn,https://ikon.mn/n/2gct,"Шинээр 1,206 хүн халдвар авсан нь PCR-аар батлагдаж, хоёр иргэн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2022.01.30,ikon.mn,https://ikon.mn/n/2g82,"Шинээр 2,273 хүн халдвар авсан нь PCR-аар батлагдаж, хоёр иргэн энджээ",0,real,Claude: official MoH/ХӨСҮТ figures or advice reported by mainstream outlet (date inferred from OWID cumulative total_deaths),
+2022.10.05,social media (via factcheck.mn),https://factcheck.mn/post/6098,Цэргийнхэн хүүхдэд зориулсан COVID-19 вакцинаас скополамин илрүүлжээ,1,fake,factcheck.mn verdict,Худал
+2022.10.07,social media (via factcheck.mn),https://factcheck.mn/post/6102,Pfizer хийлгэсэн хоёр сартай хүүхэд нас барсан,1,fake,factcheck.mn verdict,Худал
+2022.10.26,social media (via factcheck.mn),https://factcheck.mn/post/6153,"Ковид, Сахуу татран, Томууны гэх хор шахаж байгааг анхаараарай эцэг эхчүүд",1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2022.11.02,social media (via factcheck.mn),https://factcheck.mn/post/6159,Томууг өөрийн дархлаагаар давсаар ирсэн. Вакцин ямарч хэрэггүй,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2022.11.04,social media (via factcheck.mn),https://factcheck.mn/post/6169,"Вакцинуудад хамгийн их хөнгөн цагаан илэрсэн, бүү хийлгэ",1,fake,factcheck.mn verdict,Ташаа
+2022.11.10,social media (via factcheck.mn),https://factcheck.mn/post/6305,"Хүүхдийн вакцинуудад мөнгөн ус, кадми гээд өөр хүнд металлууд илэрсэн",1,fake,factcheck.mn verdict,Ташаа
+2022.11.23,social media (via factcheck.mn),https://factcheck.mn/post/6173,Хүүхдэд вакцин гэх хороо шахах нь ихэслээ,1,fake,factcheck.mn verdict,Төөрөгдүүлсэн
+2022.11.28,social media (via factcheck.mn),https://factcheck.mn/post/6255,Сургууль дээр хүүхдэд чинь худал хэлээд юу ч тарьж болно,1,fake,factcheck.mn verdict,Худал
+2022.12.02,social media (via factcheck.mn),https://factcheck.mn/post/6276,"Сахуу-Татран-Хөхүүл ханиад, В, А вирусний эсрэг вакцинд хөнгөн цагаан их илэрсэн",1,fake,factcheck.mn verdict,Ташаа
+2022.12.05,social media (via factcheck.mn),https://factcheck.mn/post/6285,Файзер тариулсан хүүхдүүдийн үхэл вакцингүй ковид туссан хүүхдүүдийнхээс 57 дахин өндөр,1,fake,factcheck.mn verdict,Ташаа
+2022.12.07,social media (via factcheck.mn),https://factcheck.mn/post/6310,Вакцин бол дархлаажуулалт биш цус өтгөрүүлэгч вирус,1,fake,factcheck.mn verdict,Худал
+2022.12.09,social media (via factcheck.mn),https://factcheck.mn/post/6314,Вакцинаас болж 10 хүүхдийн 4 нь аутизмтай болж байгаа,1,fake,factcheck.mn verdict,Ташаа
+2022.12.12,social media (via factcheck.mn),https://factcheck.mn/post/6336,Англи улс хүүхдүүдэд Pfizer хийхийг хориглосон,1,fake,factcheck.mn verdict,Худал
+2022.12.16,social media (via factcheck.mn),https://factcheck.mn/post/6353,"Вакцин хийлгэсэн хүмүүс хорт хавдар, харвалт болж байна",1,fake,factcheck.mn verdict,Ташаа
+2022.12.22,social media (via factcheck.mn),https://factcheck.mn/post/6364,"Дэлхий ковид вакцинаас татгалзаж, хүүхдүүдэд хийхийг хориглосон",1,fake,factcheck.mn verdict,Худал
+2022.12.26,social media (via factcheck.mn),https://factcheck.mn/post/6384,АНУ-ын Дээд шүүх Ковид вакциныг хориглосон,1,fake,factcheck.mn verdict,Худал
+2022.12.29,social media (via factcheck.mn),https://factcheck.mn/post/6389,Бүх вакцин дэлхийн хүн амыг цөөлөх зэвсэг болсон,1,fake,factcheck.mn verdict,Худал
+2022.12.30,social media (via factcheck.mn),https://factcheck.mn/post/6397,КОВИД-19-ийн вакцин хорт хавдрыг үүсгэдэг,1,fake,factcheck.mn verdict,Худал
+2023.01.02,social media (via factcheck.mn),https://factcheck.mn/post/6414,Хүмүүс гэнэт нас барсан нь КОВИД-ын вакцинаас болсон,1,fake,factcheck.mn verdict,Нотлогдоогүй
+2023.01.07,social media (via factcheck.mn),https://factcheck.mn/post/6423,Урд хөршид нас барагсдын тоо 1 тэрбумд дөхөж яваа болтой,1,fake,factcheck.mn verdict,Үндэслэлгүй
+2023.01.09,social media (via factcheck.mn),https://factcheck.mn/post/6432,"Вакцин хавдрыг үүсгэх, үүссэн нэгэнд нь үсэрхийлэл өгөх гадны биет",1,fake,factcheck.mn verdict,Худал
+2023.01.11,social media (via factcheck.mn),https://factcheck.mn/post/6448,Вакцин бол шинжлэх ухаан нэртэй биозэвсэг,1,fake,factcheck.mn verdict,Ташаа
+2023.01.20,social media (via factcheck.mn),https://factcheck.mn/post/6441,Олон тун вак хийлгэх тусам ковид тусах эрсдэл өндөр байгааг нотолсон,1,fake,factcheck.mn verdict,Ташаа
