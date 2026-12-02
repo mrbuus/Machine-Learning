@@ -28,31 +28,65 @@ Machine-Learning/
 
 ## Лабораторийн ажлууд
 
-| Лаб | Агуулга | Гол үр дүн | Файлууд | Runtime | Хугацаа | Colab |
+| Лаб | Агуулга | Гол үр дүн | Файлууд | Ажилласан орчин | Зарцуулсан хугацаа (хэмжсэн) | Colab |
 |---|---|---|---|---|---|---|
 | **Lab 1** | Орчны шалгалт (Apple Silicon / MPS) | Python, PyTorch, MPS ажиллаж байгааг шалгасан | [тайлан](Lab/Lab1/TAILAN_lab1_B231910012.md)<br>[check_env.py](Lab/Lab1/check_env.py)<br>[env_report.txt](Lab/Lab1/env_report.txt) | — | — | — |
-| **Lab 2** | Perceptron, average perceptron, Pegasos; Titanic; олон ангилал (iris) | Titanic: average perceptron **0.798**; iris OvO **0.933** (өөрийн perceptron) | [CS308_lab2_B231910012.ipynb](Lab/Lab2/CS308_lab2_B231910012.ipynb) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab2/CS308_lab2_B231910012.ipynb) |
-| **Lab 3** | Logistic regression (gradient descent), Titanic, PCA (iris, MNIST) | score **0.96** (= sklearn); Titanic тест **0.785**, AUC 0.848 | [CS308_lab3_B231910012.ipynb](Lab/Lab3/CS308_lab3_B231910012.ipynb) | CPU | ~2 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab3/CS308_lab3_B231910012.ipynb) |
-| **Lab 2–3** | Moodle-д илгээсэн нэгтгэсэн хувилбар + багшийн заавар | Lab 2, 3-тай ижил | [CS308_lab23_B231910012.ipynb](Lab/Ilgeeh_lab23/CS308_lab23_B231910012.ipynb)<br>[toy_data.tsv](Lab/Ilgeeh_lab23/toy_data.tsv)<br>[багшийн заавар](Lab/CS308_lab_23_udirdamj.ipynb) | CPU | ~2 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Ilgeeh_lab23/CS308_lab23_B231910012.ipynb) |
-| **Lab 4** | SVM: Pegasos, kernel (RBF, poly, Laplacian), олон ангилал (one-vs-rest): өөрийн kernel SVM + MNIST, deskew + Virtual SV | өөрийн OvR SVM (3 анги) **0.992**; MNIST тест **99.29%** (71 алдаа) | [svm_lab4_2324.ipynb](Lab/Lab4/svm_lab4_2324.ipynb) | CPU | ~10–35 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab4/svm_lab4_2324.ipynb) |
-| **Lab 5–6** | Мэдрэлийн сүлжээ эхнээс: NumPy → CuPy → PyTorch → hyperparameter tuning | NumPy **0.979**, CuPy 29× хурдан, PyTorch **0.980**, тохируулсан **0.981** | [CS308_lab5_6_B231910012.ipynb](Lab/Lab5-6/CS308_lab5_6_B231910012.ipynb) | **T4 GPU** | ~5 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab5-6/CS308_lab5_6_B231910012.ipynb) |
-| **Lab 5–6 (нэмэлт)** | 9000-аас бага параметртэй загвар: жижиг CNN | **3 395 параметр**, тест **0.9929** | [CS308_lab5_6_small_cnn_B231910012.ipynb](Lab/Lab5-6/CS308_lab5_6_small_cnn_B231910012.ipynb)<br>[хадгалсан загварууд](Lab/Lab5-6/saved_models/README.md) | CPU / T4 | ~2 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab5-6/CS308_lab5_6_small_cnn_B231910012.ipynb) |
-| **Lab 6–7** | Hyperparameter tuning (validation), F1/AUC, 6-fold CV, confusion matrix | тест **0.981**, AUC 0.9997, CV 0.953 ± 0.005 | [CS308_lab6_7_B231910012.ipynb](Lab/Lab6-7/CS308_lab6_7_B231910012.ipynb) | **T4 GPU** | ~5 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab6-7/CS308_lab6_7_B231910012.ipynb) |
-| **Lab 8** | Ensemble: stacking (out-of-fold), bagging, boosting, RandomForest | OOF stacking **0.870**, RandomForest **0.886** | [CS308_lab8_B231910012.ipynb](Lab/Lab8/CS308_lab8_B231910012.ipynb) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab8/CS308_lab8_B231910012.ipynb) |
-| **Lab 9–10** | Knowledge distillation: EfficientNet багш → жижиг оюутан, logit-KD, FitNets | багш **0.995**, оюутан 0.985, FitNets **0.9905** | [CS308_lab9_10_B231910012.ipynb](Lab/Lab9-10/CS308_lab9_10_B231910012.ipynb) | **T4 GPU** | ~55 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab9-10/CS308_lab9_10_B231910012.ipynb) |
-| **Lab 10 / 11** | Transformers: монгол мэдээ ангилал (Eduge, BERT), ablation, алдааны шинжилгээ | TF-IDF 0.890, BERT **0.905**, head+tail **0.911**; жинтэй loss +0.044 | [CS308_lab10_B231910012.ipynb](Lab/Lab10/CS308_lab10_B231910012.ipynb) | **T4 GPU** | ~25 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab10/CS308_lab10_B231910012.ipynb) |
-| **Lab 11–12** | COVID-19 хугацааны цуваа (OWID, Монгол): regression → LSTM → Transformer | тест MSE: LSTM 0.088, Transformer **0.079** | [CS308_lab11_12_B231910012.ipynb](Lab/Lab11-12/CS308_lab11_12_B231910012.ipynb) | CPU | ~4 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab11-12/CS308_lab11_12_B231910012.ipynb) |
-| **Lab 13** | GNN: монгол худал/үнэн мэдээ ангилах | 91 мэдээ, тест **0.842** | [CS308_lab13_B231910012.ipynb](Lab/Lab13/CS308_lab13_B231910012.ipynb)<br>[mn_covid_news_labeled.csv](Lab/Lab13/mn_covid_news_labeled.csv) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab13/CS308_lab13_B231910012.ipynb) |
-| **Lab 14** | Q-learning (CartPole): тоглолтын GIF, 8 орчинтой сургалт | шагнал **500 / 500** | [CS308_lab14_B231910012.ipynb](Lab/Lab14/CS308_lab14_B231910012.ipynb)<br>[GIF](Lab/Lab14/cartpole_qlearning.gif) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab14/CS308_lab14_B231910012.ipynb) |
-| **Lab 15** | DQN (stable-baselines3) | шагнал **500 / 500**, сургалт 135 сек | [CS308_lab15_B231910012.ipynb](Lab/Lab15/CS308_lab15_B231910012.ipynb)<br>[GIF](Lab/Lab15/cartpole_dqn.gif) | CPU | ~3 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab15/CS308_lab15_B231910012.ipynb) |
-| **Lab 16** | A2C (stable-baselines3, 8 зэрэг орчин) | шагнал **500 / 500**, сургалт 10 сек | [CS308_lab16_B231910012.ipynb](Lab/Lab16/CS308_lab16_B231910012.ipynb)<br>[GIF](Lab/Lab16/cartpole_a2c.gif) | CPU | ~1 мин | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab16/CS308_lab16_B231910012.ipynb) |
+| **Lab 2** | Perceptron, average perceptron, Pegasos; Titanic; олон ангилал (iris) | Titanic: average perceptron **0.798**; iris OvO **0.933** (өөрийн perceptron) | [CS308_lab2_B231910012.ipynb](Lab/Lab2/CS308_lab2_B231910012.ipynb) | Mac M4 · CPU | 4 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab2/CS308_lab2_B231910012.ipynb) |
+| **Lab 3** | Logistic regression (gradient descent), Titanic, PCA (iris, MNIST) | score **0.96** (= sklearn); Titanic тест **0.785**, AUC 0.848 | [CS308_lab3_B231910012.ipynb](Lab/Lab3/CS308_lab3_B231910012.ipynb) | Mac M4 · CPU | 11 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab3/CS308_lab3_B231910012.ipynb) |
+| **Lab 2–3** | Moodle-д илгээсэн нэгтгэсэн хувилбар + багшийн заавар | Lab 2, 3-тай ижил | [CS308_lab23_B231910012.ipynb](Lab/Ilgeeh_lab23/CS308_lab23_B231910012.ipynb)<br>[toy_data.tsv](Lab/Ilgeeh_lab23/toy_data.tsv)<br>[багшийн заавар](Lab/CS308_lab_23_udirdamj.ipynb) | Mac M4 · CPU | 11 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Ilgeeh_lab23/CS308_lab23_B231910012.ipynb) |
+| **Lab 4** | SVM: Pegasos, kernel (RBF, poly, Laplacian), олон ангилал (one-vs-rest): өөрийн kernel SVM + MNIST, deskew + Virtual SV | өөрийн OvR SVM (3 анги) **0.992**; MNIST тест **99.29%** (71 алдаа) | [svm_lab4_2324.ipynb](Lab/Lab4/svm_lab4_2324.ipynb) | Mac M4 · CPU | 8 мин (SVM 80 сек + Virtual SV OvR 293 сек) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab4/svm_lab4_2324.ipynb) |
+| **Lab 5–6** | Мэдрэлийн сүлжээ эхнээс: NumPy → CuPy → PyTorch → hyperparameter tuning | NumPy **0.979**, CuPy 29× хурдан, PyTorch **0.980**, тохируулсан **0.981** | [CS308_lab5_6_B231910012.ipynb](Lab/Lab5-6/CS308_lab5_6_B231910012.ipynb) | Colab **T4** (үр дүн) · Mac M4 | T4: CuPy 5 мс vs NumPy 144 мс · Mac: 1 мин 50 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab5-6/CS308_lab5_6_B231910012.ipynb) |
+| **Lab 5–6 (нэмэлт)** | 9000-аас бага параметртэй загвар: жижиг CNN | **3 395 параметр**, тест **0.9929** | [CS308_lab5_6_small_cnn_B231910012.ipynb](Lab/Lab5-6/CS308_lab5_6_small_cnn_B231910012.ipynb)<br>[хадгалсан загварууд](Lab/Lab5-6/saved_models/README.md) | Mac M4 · MPS | 2 мин 46 сек (15 epoch) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab5-6/CS308_lab5_6_small_cnn_B231910012.ipynb) |
+| **Lab 6–7** | Hyperparameter tuning (validation), F1/AUC, 6-fold CV, confusion matrix | тест **0.981**, AUC 0.9997, CV 0.953 ± 0.005 | [CS308_lab6_7_B231910012.ipynb](Lab/Lab6-7/CS308_lab6_7_B231910012.ipynb) | Mac M4 · MPS | 1 мин 36 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab6-7/CS308_lab6_7_B231910012.ipynb) |
+| **Lab 8** | Ensemble: stacking (out-of-fold), bagging, boosting, RandomForest | OOF stacking **0.870**, RandomForest **0.886** | [CS308_lab8_B231910012.ipynb](Lab/Lab8/CS308_lab8_B231910012.ipynb) | Mac M4 · CPU | 10 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab8/CS308_lab8_B231910012.ipynb) |
+| **Lab 9–10** | Knowledge distillation: EfficientNet багш → жижиг оюутан, logit-KD, FitNets | багш **0.995**, оюутан 0.985, FitNets **0.9905** | [CS308_lab9_10_B231910012.ipynb](Lab/Lab9-10/CS308_lab9_10_B231910012.ipynb) | Colab **T4** | 51 мин сургалт (багш 29.8 + оюутан 3.4 + KD/FitNets 18.2 мин) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab9-10/CS308_lab9_10_B231910012.ipynb) |
+| **Lab 10 / 11** | Transformers: монгол мэдээ ангилал (Eduge, BERT), ablation, алдааны шинжилгээ | TF-IDF 0.890, BERT **0.905**, head+tail **0.911**; жинтэй loss +0.044 | [CS308_lab10_B231910012.ipynb](Lab/Lab10/CS308_lab10_B231910012.ipynb) | Mac M4 · MPS | 65 мин (BERT fine-tune 26.6 мин + 12 ablation ~25 мин) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab10/CS308_lab10_B231910012.ipynb) |
+| **Lab 11–12** | COVID-19 хугацааны цуваа (OWID, Монгол): regression → LSTM → Transformer | тест MSE: LSTM 0.088, Transformer **0.079** | [CS308_lab11_12_B231910012.ipynb](Lab/Lab11-12/CS308_lab11_12_B231910012.ipynb) | Mac M4 · CPU | 2 мин 34 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab11-12/CS308_lab11_12_B231910012.ipynb) |
+| **Lab 13** | GNN: монгол худал/үнэн мэдээ ангилах | 91 мэдээ, тест **0.842** | [CS308_lab13_B231910012.ipynb](Lab/Lab13/CS308_lab13_B231910012.ipynb)<br>[mn_covid_news_labeled.csv](Lab/Lab13/mn_covid_news_labeled.csv) | Mac M4 · CPU | 5 сек | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab13/CS308_lab13_B231910012.ipynb) |
+| **Lab 14** | Q-learning (CartPole): тоглолтын GIF, 8 орчинтой сургалт | шагнал **500 / 500** | [CS308_lab14_B231910012.ipynb](Lab/Lab14/CS308_lab14_B231910012.ipynb)<br>[GIF](Lab/Lab14/cartpole_qlearning.gif) | Mac M4 · CPU | 11 сек (Q-learning 4.4 сек) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab14/CS308_lab14_B231910012.ipynb) |
+| **Lab 15** | DQN (stable-baselines3) | шагнал **500 / 500**, сургалт 135 сек | [CS308_lab15_B231910012.ipynb](Lab/Lab15/CS308_lab15_B231910012.ipynb)<br>[GIF](Lab/Lab15/cartpole_dqn.gif) | Mac M4 · CPU | 4 мин 23 сек (DQN 1M алхам ~135 сек) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab15/CS308_lab15_B231910012.ipynb) |
+| **Lab 16** | A2C (stable-baselines3, 8 зэрэг орчин) | шагнал **500 / 500**, сургалт 10 сек | [CS308_lab16_B231910012.ipynb](Lab/Lab16/CS308_lab16_B231910012.ipynb)<br>[GIF](Lab/Lab16/cartpole_a2c.gif) | Mac M4 · CPU | 14 сек (A2C 10 сек) | [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Lab/Lab16/CS308_lab16_B231910012.ipynb) |
 
 > **Colab дээр ажиллуулахаас өмнө:**
 > - **T4 GPU**-тэй лабд: `Runtime` → `Change runtime type` → **T4 GPU**.
-> - **Lab 11–12:** OWID-ийн `owid-covid-data.csv`-г (хичээлийн Moodle-оос) Colab руу upload хийнэ.
+> - **Lab 11–12:** `owid-covid-data.csv`-г upload хийнэ; байхгүй бол OWID-ийн GitHub-аас автоматаар татна.
 > - **Lab 13:** `mn_covid_news_labeled.csv`-г Colab руу upload хийнэ.
 > - **Lab 14–16:** эхлээд `!pip install gymnasium stable-baselines3 imageio` ажиллуулна.
 > - Lab 4, Lab 8-ийн sklearn зөвхөн CPU дээр ажилладаг тул GPU сонгох нь тэднийг хурдасгахгүй.
+
+## Тооцооллын орчин ба нийт хугацаа
+
+| Орчин | Тодорхойлолт |
+|---|---|
+| **Mac** | Apple **M4**, 16 GB RAM, Python 3.12.12, PyTorch 2.15 (**MPS** GPU) |
+| **Colab** | NVIDIA **Tesla T4** (16 GB), үнэгүй хувилбар |
+
+Хугацааг notebook-ийг эхнээс нь дуустал ажиллуулж хэмжсэн (`jupyter nbconvert --execute`). Нийт зарцуулсан тооцооллын хугацаа:
+
+| Ажил | Орчин | Хугацаа |
+|---|---|---|
+| Лаб 2–8, 11–16, midterm (16 notebook) | Mac M4 | 30 мин 22 сек |
+| Лаб 10 (BERT, 12 ablation) | Mac M4 · MPS | 65 мин |
+| Бие даалт 2 (DKT, 5-fold CV, learning curve) | Mac M4 · CPU | 29 мин |
+| Лаб 9–10 (EfficientNet багш, KD, FitNets) | Colab T4 | 51 мин |
+| **Нийт** | | **≈ 2 цаг 55 мин** |
+
+## Гол дүгнэлтүүд
+
+| Лаб | Дүгнэлт |
+|---|---|
+| **Lab 2** | Холих нь perceptron-ийг 0.805 → 0.910 болгосон; average perceptron Titanic дээр хамгийн тогтвортой (0.798). Ижил суурь загвар дээр OvO (0.933) нь OvR (0.844)-ээс сайн: versicolor шулуунаар "бусдаас" салгагдахгүй. |
+| **Lab 3** | NumPy-ийн logistic regression sklearn-тэй ижил (0.96); Titanic тест 0.785, AUC 0.848. PCA-аар iris, MNIST (10 000 зураг, 784 хэмжээс)-ийг бага хэмжээст буулгаж дүрсэлсэн. |
+| **Lab 4** | Kernel SVM XOR-ийг шийднэ (poly, Laplacian 0.975). Өөрийн one-vs-rest kernel SVM 3 ангид 0.992. MNIST: deskew + RBF + Virtual SV → **99.29%** (71 алдаа). |
+| **Lab 5–6** | Багшийн sigmoid + binary CE тохиргоо удаан сурдаг (0.12); softmax CE + He init → 0.979. CuPy NumPy-ээс 29× хурдан. **3 395** параметртэй CNN тест **0.9929**: conv жин зургийн хэмжээнээс хамаардаггүй, `AdaptiveAvgPool` fc-ийн оролтыг 10 болгоно. |
+| **Lab 6–7** | Validation-аар сонгосон загвар (lr 0.001, 1024-128) тест 0.9805, AUC 0.9997, 6-fold CV 0.953 ± 0.005; хамгийн их андуурсан хос 5 → 3. |
+| **Lab 8** | Багшийн код сургалтын өгөгдөл дээр үнэлж байсныг засав; out-of-fold stacking 0.870, RandomForest 0.886 хамгийн сайн. |
+| **Lab 9–10** | Багш 0.9952, суурь оюутан 0.9847; logit-KD 0.9874, FitNets **0.9905** (+0.0058) багшид хамгийн ойр. Нэг seed тул жижиг зөрүүг баталгаатай гэж үзэхгүй. |
+| **Lab 10** | Монгол BERT 0.9047 > TF-IDF 0.8904; head+tail 0.9106. Тэнцвэргүй өгөгдөлд жинтэй loss macro-F1 +0.044. Fertility бага загвар сайн (монгол BERT > XLM-R > mBERT). Гараар шалгасан алдааны 60% олон сэдэвт → multi-label хэрэгтэй. |
+| **Lab 11–12** | Монголын COVID нас баралтад PassiveAggressive (0.030) энгийн загвар хамгийн бага алдаатай; Transformer (0.079) LSTM (0.088)-аас бага зэрэг сайн — богино цуваанд гүн загвар давуу биш. |
+| **Lab 13** | Багшийн GNN-ийг монгол мэдээний үгийн граф дээр хэрэглэж тест 0.842; 91 мэдээ тул тоо тогтворгүй. |
+| **Lab 14–16** | Q-learning, DQN, A2C гурвуулаа CartPole-д 500/500; A2C (8 орчин) 10 сек, DQN 135 сек — policy gradient + зэрэг орчин хамгийн хурдан. |
+| **Бие даалт 2** | DKT-LSTM AUC 0.851 (өгүүлэл 0.86), 5-fold 0.839 ± 0.014; BKT 0.815 өгүүллээс өндөр (blocking). DKT ~90 мянган хариултаас BKT-ийг давна. |
 
 ### Нэмэлт тайлбар
 
@@ -71,7 +105,15 @@ Machine-Learning/
 | Даалгавар | Файл | Агуулга |
 |---|---|---|
 | **Бие даалт 1** | [Bie_daalt/Bie_daalt1/BD1_DKT_B231910012.tex](Bie_daalt/Bie_daalt1/BD1_DKT_B231910012.tex) | Өгүүллийн хэлбэртэй онолын тайлан ба өгөгдлийн аудит (2 багана, 4 хуудас). PDF: `latexmk -xelatex` |
-| **Бие даалт 2** | [Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb](Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) | DKT-г PyTorch-оор хэрэгжүүлэх, Marginal/BKT/PFA-тай харьцуулах, өгөгдлийн хэмжээний туршилт · **T4 GPU** · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) |
+| **Бие даалт 2** | [Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb](Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) | DKT-г PyTorch-оор хэрэгжүүлэх, Marginal/BKT/PFA-тай харьцуулах, өгөгдлийн хэмжээний туршилт · DKT-LSTM AUC **0.851** · Mac M4 CPU **29 мин** · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) |
+
+## Дунд шалгалт (midterm)
+
+| Бодлого | Файл | Үр дүн | Хугацаа (Mac M4) |
+|---|---|---|---|
+| 1-4 | [1-4.ipynb](midtermB231910012/1-4.ipynb) | MSE forward/backward, тоон gradient шалгалт `True` | 2 сек |
+| 2-10 | [2-10.ipynb](midtermB231910012/2-10.ipynb) | EfficientNet-B0 MNIST fine-tune, тест **0.9926** | 8 мин 1 сек |
+| 3-3 | [3-3.ipynb](midtermB231910012/3-3.ipynb) | Titanic SVM (GridSearch), тест **0.8212** | 5 сек |
 
 ## Хурдан эхлүүлэх
 
