@@ -65,11 +65,11 @@ Machine-Learning/
 
 | Ажил | Орчин | Хугацаа |
 |---|---|---|
-| Лаб 2–8, 11–16, midterm (16 notebook) | Mac M4 | 32 мин 12 сек |
+| Лаб 2–8, 11–16, midterm (16 notebook) | Mac M4 | 30 мин 22 сек |
 | Лаб 10 (BERT, 12 ablation) | Mac M4 · MPS | 65 мин |
 | Бие даалт 2 (DKT, 5-fold CV, learning curve) | Mac M4 · CPU | 29 мин |
 | Лаб 9–10 (EfficientNet багш, KD, FitNets) | Colab T4 | 51 мин |
-| **Нийт** | | **≈ 2 цаг 57 мин** |
+| **Нийт** | | **≈ 2 цаг 55 мин** |
 
 ## Гол дүгнэлтүүд
 
