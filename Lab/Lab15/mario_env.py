@@ -17,8 +17,10 @@ import cv2
 class MarioGymnasium(gym.Env):
     """old gym Mario -> gymnasium, frame skip 4, gray 84x84"""
     metadata = {"render_modes": ["rgb_array"]}
-    def __init__(self, level="SuperMarioBros-1-1-v0", skip=4):
-        self.env = JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True), SIMPLE_MOVEMENT)
+    def __init__(self, level="SuperMarioBros-1-1-v0", skip=4, stages=None):
+        # stages: RandomStages-d zovhon ene uyenuudees songono (curriculum)
+        kw = {"stages": stages} if stages else {}
+        self.env = JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True, **kw), SIMPLE_MOVEMENT)
         self.skip = skip
         self.action_space = gym.spaces.Discrete(len(SIMPLE_MOVEMENT))
         self.observation_space = gym.spaces.Box(0, 255, (84, 84, 1), np.uint8)
