@@ -54,9 +54,9 @@ class Controller:
     # hyanaltiin dureem: lr, entropy, curriculum-iig metrik deer undeslen oorchilno
     def __init__(self, cfg, log):
         self.cfg, self.log = cfg, log
-        self.best_x, self.since_best = -1.0, 0
 
-    def after_update(self, st, kl, entropy, x_mean, flag_rate_new, n_new_eps):
+    # x_pos zogsongi uyd lr buuruulah duremiig 1-r sessiin daraa hassan: lr 1e-5 hurtel unaj 1-2 deer surahaa bolison
+    def after_update(self, st, kl, entropy, flag_rate_new, n_new_eps):
         c = self.cfg
         if kl > c["kl_high"]:
             c["lr"] = max(c["lr_min"], c["lr"] * 0.7)
@@ -64,21 +64,12 @@ class Controller:
         if entropy < c["entropy_low"] and c["ent_coef"] < 0.05:
             c["ent_coef"] = round(c["ent_coef"] * 1.5, 5)
             self.log(f"entropy {entropy:.3f} baga: ent_coef -> {c['ent_coef']}")
-        if x_mean > self.best_x * 1.02:
-            self.best_x, self.since_best = x_mean, 0
-        else:
-            self.since_best += 1
-            if self.since_best >= c["plateau_updates"]:
-                c["lr"] = max(c["lr_min"], c["lr"] * 0.5)
-                self.since_best = 0
-                self.log(f"x_pos {c['plateau_updates']} update-d sairjraagui (best {self.best_x:.0f}): lr -> {c['lr']:.2e}")
         st["since_promote"] = st.get("since_promote", 0) + 1
         passed = n_new_eps >= c["promote_episodes"] and flag_rate_new >= c["promote_flag_rate"]
         stuck = st["since_promote"] >= c["stuck_updates"]  # heterhii hetsuu uye curriculum-iig buu zogsoog
         if (passed or stuck) and st["n_unlocked"] < len(STAGES):
             st["n_unlocked"] += 1
             st["since_promote"] = 0
-            self.best_x, self.since_best = -1.0, 0
             c["lr"] = c["lr_init"]  # shine uye: dahin surah heregtei
             why = f"tug {flag_rate_new:.0%}" if passed else f"{c['stuck_updates']} update-d tug {flag_rate_new:.0%}-d l hurev (gatsav)"
             self.log(f"{STAGES[st['n_unlocked'] - 2]} {why}: {STAGES[st['n_unlocked'] - 1]} nemev ({st['n_unlocked']} uye), lr -> {c['lr']:.0e}")
@@ -86,7 +77,7 @@ class Controller:
         return False
 
 
-def train(out_dir, budget_hours, n_envs=8, device=None, max_updates=None, verbose_every=10):
+def train(out_dir, budget_hours, n_envs=8, device=None, max_updates=None, verbose_every=10, overrides=None):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     os.makedirs(out_dir, exist_ok=True)
     # omnoh sessiin tolov baival tendees urgeljluulne (hamgiin ih alhamtai ppo_state.pt)
@@ -103,9 +94,9 @@ def train(out_dir, budget_hours, n_envs=8, device=None, max_updates=None, verbos
         line = f"[{time.strftime('%H:%M:%S')}] {msg}"
         print(line, flush=True); events.write(line + "\n"); events.flush()
 
-    cfg = dict(lr=1e-4, lr_init=1e-4, lr_min=1e-5, gamma=0.9, gae_lambda=0.95, clip=0.2, ent_coef=0.01, vf_coef=0.5,
+    cfg = dict(lr=1e-4, lr_init=1e-4, lr_min=1e-5, gamma=0.95, gae_lambda=0.95, clip=0.2, ent_coef=0.01, vf_coef=0.5,
                n_steps=256, epochs=4, minibatches=8, max_grad_norm=0.5,
-               kl_high=0.03, entropy_low=0.3, plateau_updates=300, stuck_updates=2000,
+               kl_high=0.03, entropy_low=0.3, stuck_updates=600,
                promote_flag_rate=0.5, promote_episodes=50)
     st = dict(global_step=0, n_unlocked=1, updates=0, since_promote=0)
     model = ActorCritic(7).to(device)
@@ -115,6 +106,12 @@ def train(out_dir, budget_hours, n_envs=8, device=None, max_updates=None, verbos
         s = torch.load(prev[-1], map_location=device, weights_only=False)  # oorsdiin hadgalsan file
         model.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); cfg.update(s["cfg"]); st.update(s["st"])
         log(f"urgeljluulj bna: {prev[-1]} alham {st['global_step']:,}, {st['n_unlocked']} uye, lr {cfg['lr']:.2e}")
+    if overrides:
+        # hadgalsan cfg shine utgiig darahgui baihaar achaalsnii daraa oorchilno
+        changed = {k: (cfg.get(k), v) for k, v in overrides.items() if cfg.get(k) != v}
+        cfg.update(overrides)
+        st["since_promote"] = 0  # shine tohirgoond odoogiin uyed buten bolomj ogno
+        log("tohirgoo oorchlov: " + ", ".join(f"{k} {a} -> {b}" for k, (a, b) in changed.items()) + "; since_promote -> 0")
     ctrl = Controller(cfg, log)
 
     def build_envs():
@@ -214,7 +211,7 @@ def train(out_dir, budget_hours, n_envs=8, device=None, max_updates=None, verbos
         if st["updates"] % verbose_every == 0:
             print(f"upd {st['updates']} step {st['global_step']:,} sps {sps:.0f} | uye {st['n_unlocked']} ({newest} tug {flag_new:.0%}) "
                   f"| x {x_mean:.0f} | kl {kl:.4f} ent {ent_m:.2f} lr {cfg['lr']:.1e}", flush=True)
-        if ctrl.after_update(st, kl, ent_m, x_mean, flag_new, len(new_eps)):
+        if ctrl.after_update(st, kl, ent_m, flag_new, len(new_eps)):
             envs.close(); envs = build_envs(); obs = fs.reset(envs.reset()[0])
             next_obs = torch.as_tensor(obs, device=device); next_done = torch.zeros(N, device=device)
             ep_ret[:] = 0
