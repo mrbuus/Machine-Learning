@@ -15,28 +15,53 @@ from nes_py.wrappers import JoypadSpace
 import cv2
 
 class MarioGymnasium(gym.Env):
-    """old gym Mario -> gymnasium, frame skip 4, gray 84x84"""
+    """old gym Mario -> gymnasium, frame skip 4, gray 84x84. stages ogvol episode burt neg uyeiig magadlalaar songono"""
     metadata = {"render_modes": ["rgb_array"]}
-    def __init__(self, level="SuperMarioBros-1-1-v0", skip=4, stages=None):
-        # stages: RandomStages-d zovhon ene uyenuudees songono (curriculum)
-        kw = {"stages": stages} if stages else {}
-        self.env = JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True, **kw), SIMPLE_MOVEMENT)
-        self.skip = skip
+    def __init__(self, level="SuperMarioBros-1-1-v0", skip=4, stages=None, stuck_steps=0, flag_bonus=0.0):
+        # stages: uyeiin nersiin jagsaalt (surgalt). set_weights-eer songoh magadlaliig ni oorchilno
+        self.stages, self.weights, self.sid = stages, None, 0
+        self.rng = np.random.default_rng()
+        self.made = {}  # uyeiin emulator-iig anh heregleh uyd ni uusgene
+        self.env = None if stages else self._make(level)
+        self.skip, self.stuck_steps, self.flag_bonus = skip, stuck_steps, flag_bonus
         self.action_space = gym.spaces.Discrete(len(SIMPLE_MOVEMENT))
         self.observation_space = gym.spaces.Box(0, 255, (84, 84, 1), np.uint8)
-        self.frame = None
+        self.frame, self.best_x, self.last_x, self.idle = None, 0, 0, 0
+    def _make(self, level):
+        return JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True), SIMPLE_MOVEMENT)
+    def set_weights(self, w):
+        w = np.asarray(w, dtype=np.float64)
+        self.weights = w / w.sum()
     def _obs(self, f):
         self.frame = f
         return cv2.resize(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), (84, 84), interpolation=cv2.INTER_AREA)[:, :, None]
     def reset(self, seed=None, options=None):
+        if self.stages:
+            self.sid = int(self.rng.choice(len(self.stages), p=self.weights))
+            st = self.stages[self.sid]
+            if st not in self.made:
+                self.made[st] = self._make(f"SuperMarioBros-{st}-v0")
+            self.env = self.made[st]
         f, info = self.env.reset()  # JoypadSpace seed avahgui
-        return self._obs(f), info
+        self.best_x, self.last_x, self.idle = 0, 40, 0  # Mario x=40-oos ehelne
+        return self._obs(f), {"sid": self.sid}
     def step(self, a):
         total = 0.0
         for _ in range(self.skip):
             f, r, term, trunc, info = self.env.step(int(a))
             total += r
             if term or trunc: break
-        return self._obs(f), total / 15.0, term, trunc, info
+        total /= 15.0
+        if info["flag_get"]:
+            total += self.flag_bonus  # sangiin reward-d tug hursnii shagnal baihgui
+        # ahitsgui bol episode-iig duusgana: mukhar gazar (1-2-iin warp zone), toirog (4-4) deer alham urehgui
+        x = int(info["x_pos"])
+        if abs(x - self.last_x) > 50: self.best_x, self.idle = x, 0  # hooloigoor orj oor heseg ruu shiljsen: toollogiig shineer ehelne
+        elif x > self.best_x: self.best_x, self.idle = x, 0
+        else: self.idle += 1
+        self.last_x = x
+        stuck = bool(self.stuck_steps and self.idle >= self.stuck_steps and not term)
+        info["sid"], info["stuck"] = self.sid, stuck
+        return self._obs(f), total, term, trunc or stuck, info
     def render(self):
         return self.frame
