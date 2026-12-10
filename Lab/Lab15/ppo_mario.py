@@ -4,7 +4,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import gymnasium as gym
-from mario_env import MarioGymnasium
+from mario_env import MarioGymnasium, ACTIONS
 
 STAGES = [f"{w}-{s}" for w in range(1, 9) for s in range(1, 5)]  # 1-1 ... 8-4
 # ehnii 14 bagana 1, 2-r sessiinhtei ijil; suuliin 6-g 3-r sessees nemsen
@@ -12,9 +12,9 @@ COLS = ["update", "global_step", "sps", "lr", "ent_coef", "n_unlocked", "ep_retu
         "kl", "clipfrac", "entropy", "v_loss", "flag32", "n50", "stuck_rate", "ep_len", "t_env", "t_upd"]
 
 
-def make_env(stuck_steps, flag_bonus):
+def make_env(stuck_steps, flag_bonus, stages=STAGES):
     def thunk():
-        return MarioGymnasium(stages=STAGES, stuck_steps=stuck_steps, flag_bonus=flag_bonus)
+        return MarioGymnasium(stages=stages, stuck_steps=stuck_steps, flag_bonus=flag_bonus)
     return thunk
 
 
@@ -53,6 +53,21 @@ class ActorCritic(nn.Module):
         return self.actor(h), self.critic(h).squeeze(-1)
 
 
+def load_weights(model, sd):
+    # Huuchin (7 uildeltei) jing shine uildeltei suljeend achaalna: huuchin uildluudiin jin hevee,
+    # shine uildliin logit = huuchin hamgiin baga bias - 2 (ehendee barag songogdohgui). Butsaah: huuchin uildliin too esvel 0
+    old = sd["actor.weight"].shape[0]
+    new = model.actor.weight.shape[0]
+    if old == new:
+        model.load_state_dict(sd); return 0
+    sd = dict(sd); w, b = sd.pop("actor.weight"), sd.pop("actor.bias")
+    model.load_state_dict(sd, strict=False)
+    with torch.no_grad():
+        model.actor.weight.zero_(); model.actor.weight[:old] = w
+        model.actor.bias.fill_(float(b.min()) - 2.0); model.actor.bias[:old] = b
+    return old
+
+
 def stage_probs(prio, seen, beta, uniform):
     # Uyeiig songoh magadlal. Prioritized replay-iin sanaa uyeiin tuvshind: TD aldaa (|advantage|) ih uye deer surah zuil ih.
     # Erembeer: P ~ (1/rank)^(1/beta). Deer ni jigd huviig holij, yamar ch uyeiig orhihgui.
@@ -84,14 +99,18 @@ class Controller:
             self.log(f"entropy {entropy:.3f} baga: ent_coef -> {c['ent_coef']}")
 
 
-def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbose_every=10, overrides=None):
+def train(out_dir, budget_hours, n_envs=None, device=None, max_updates=None, verbose_every=10, overrides=None, stages=None):
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     os.makedirs(out_dir, exist_ok=True)
-    S = len(STAGES)
+    n_envs = n_envs or max(16, 4 * os.cpu_count())  # emulator ni hurdnii saatal: CPU-iin toond taaruulna
+    stages = list(stages or STAGES)  # mergeshsen agent: 32 uyeiin zovhon heseg deer surgana
+    S = len(stages)
     # omnoh sessiin tolov baival tendees urgeljluulne (hamgiin ih alhamtai ppo_state.pt)
     prev = sorted(glob.glob("/kaggle/input/**/ppo_state.pt", recursive=True) + glob.glob(os.path.join(out_dir, "ppo_state.pt")),
                   key=lambda p: torch.load(p, map_location="cpu", weights_only=False)["st"]["global_step"])
-    if prev:
+    ck = torch.load(prev[-1], map_location="cpu", weights_only=False) if prev else None
+    ck_stages = ck["st"].get("stages", STAGES) if ck else stages
+    if prev and ck_stages == stages:  # oor uyeiin bagts bol huuchin metrics-iig huulahgui
         for f in ("metrics.csv", "events.log", "stage_hist.csv"):
             src, dst = os.path.join(os.path.dirname(prev[-1]), f), os.path.join(out_dir, f)
             if os.path.exists(src) and os.path.abspath(src) != os.path.abspath(dst):
@@ -107,12 +126,22 @@ def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbo
                kl_high=0.03, kl_low=0.01, kl_stop=0.045, entropy_low=0.3,
                stuck_steps=150, flag_bonus=5.0, prio_beta=1.0, prio_uniform=0.3, prio_ema=0.1, stat_ema=0.05)
     st = dict(global_step=0, updates=0, n_unlocked=S)
-    model = ActorCritic(7).to(device)
+    model = ActorCritic(len(ACTIONS)).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=cfg["lr"], eps=1e-5)
 
     if prev:
-        s = torch.load(prev[-1], map_location=device, weights_only=False)  # oorsdiin hadgalsan file
-        model.load_state_dict(s["model"]); opt.load_state_dict(s["opt"]); cfg.update(s["cfg"]); st.update(s["st"])
+        s = ck  # oorsdiin hadgalsan file
+        grown = load_weights(model, s["model"])
+        if grown:
+            log(f"uildel {grown} -> {len(ACTIONS)}: shine uildliin magadlal bagaas ehelne, Adam-iin tolov shineer")
+        else:
+            opt.load_state_dict(s["opt"])
+        cfg.update(s["cfg"]); st.update(s["st"])
+        if ck_stages != stages:  # uyeiin statistikiig nereer ni shiljuulne
+            for k in ("s_n", "s_flag", "s_x", "s_prio", "s_seen"):
+                if k in st:
+                    st[k] = [st[k][ck_stages.index(n)] if n in ck_stages else 0 for n in stages]
+            log(f"uyeiin bagts oorchlogdov: {len(ck_stages)} -> {stages}")
         log(f"urgeljluulj bna: {prev[-1]} alham {st['global_step']:,}, lr {cfg['lr']:.2e}")
     if overrides:
         # hadgalsan cfg shine utgiig darahgui baihaar achaalsnii daraa oorchilno
@@ -123,7 +152,7 @@ def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbo
     if "s_n" not in st:
         log(f"buh {S} uye neegdev (omno ni {st['n_unlocked']}). Uyeiig TD aldaagaar erembelj songono, "
             f"tugnii shagnal +{cfg['flag_bonus']}, {cfg['stuck_steps']} alham ahitsgui bol episode duusna")
-    st["n_unlocked"] = S
+    st["n_unlocked"], st["stages"] = S, stages
     # uye buriin statistik: episode-iin too, tug hursen huvi (EMA), x_pos (EMA), |advantage| (EMA)
     s_n = np.array(st.get("s_n", [0] * S), dtype=np.int64)
     s_flag, s_x, s_prio = (np.array(st.get(k, [0.0] * S), dtype=np.float64) for k in ("s_flag", "s_x", "s_prio"))
@@ -134,7 +163,7 @@ def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbo
         st.update(s_n=s_n.tolist(), s_flag=s_flag.tolist(), s_x=s_x.tolist(), s_prio=s_prio.tolist(), s_seen=s_seen.tolist())
         torch.save(dict(model=model.state_dict(), opt=opt.state_dict(), cfg=cfg, st=st), os.path.join(out_dir, "ppo_state.pt"))
 
-    envs = gym.vector.AsyncVectorEnv([make_env(cfg["stuck_steps"], cfg["flag_bonus"]) for _ in range(n_envs)],
+    envs = gym.vector.AsyncVectorEnv([make_env(cfg["stuck_steps"], cfg["flag_bonus"], stages) for _ in range(n_envs)],
                                      autoreset_mode=gym.vector.AutoresetMode.SAME_STEP)
     probs = stage_probs(s_prio, s_seen, cfg["prio_beta"], cfg["prio_uniform"])
     envs.call("set_weights", probs)
@@ -159,7 +188,7 @@ def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbo
 
     def write_hist():
         with open(hist_path, "a", encoding="utf-8") as f:
-            for i, name in enumerate(STAGES):
+            for i, name in enumerate(stages):
                 f.write(f"{st['updates']},{st['global_step']},{name},{s_n[i]},{s_flag[i]:.3f},{s_x[i]:.0f},{s_prio[i]:.4f},{probs[i]:.4f}\n")
 
     recent = collections.deque(maxlen=400)        # (return, x_pos, flag, urt, stuck)
@@ -267,7 +296,7 @@ def train(out_dir, budget_hours, n_envs=16, device=None, max_updates=None, verbo
                round(flag32, 4), n50, round(rec[:, 4].mean(), 3), round(rec[:, 3].mean()), round(t_env, 2), round(t_upd, 2)]
         mf.write(",".join(map(str, row)) + "\n"); mf.flush()
         if st["updates"] % verbose_every == 0:
-            top = ",".join(STAGES[i] for i in np.argsort(-probs)[:3])
+            top = ",".join(stages[i] for i in np.argsort(-probs)[:3])
             print(f"upd {st['updates']} step {st['global_step']:,} sps {sps:.0f} | tug32 {flag32:.3f} (>=50%: {n50} uye) "
                   f"| x {rec[:, 1].mean():.0f} zogsolt {rec[:, 4].mean():.0%} | kl {kl:.4f} ent {ent_m:.2f} lr {cfg['lr']:.1e} | ih songoj bui: {top}", flush=True)
         ctrl.after_update(kl, ent_m)
@@ -304,6 +333,8 @@ def play(model, stage, device=None, greedy=False, max_steps=4000, frames=None):
 
 if __name__ == "__main__":
     # stage_probs-iin shalgalt
+    m = ActorCritic(8); sd = ActorCritic(7).state_dict()
+    assert load_weights(m, sd) == 7 and torch.equal(m.actor.weight[:7], sd["actor.weight"]) and m.actor.bias[7] < sd["actor.bias"].min()
     p = stage_probs(np.array([0.1, 0.9, 0.5]), np.array([True] * 3), 1.0, 0.3)
     assert abs(p.sum() - 1) < 1e-9 and p[1] > p[2] > p[0] > 0.3 / 3 - 1e-9
     assert np.allclose(stage_probs(np.zeros(3), np.array([True, False, True]), 1.0, 0.3), 1 / 3)

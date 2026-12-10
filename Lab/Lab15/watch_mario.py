@@ -8,8 +8,8 @@ from mario_env import MarioGymnasium
 ckpt, stage = sys.argv[1], sys.argv[2]
 greedy = (sys.argv[3] if len(sys.argv) > 3 else "greedy") == "greedy"
 state = torch.load(ckpt, map_location="cpu", weights_only=True)
-model = P.ActorCritic(7)
-model.load_state_dict(state["model"]); model.eval()
+model = P.ActorCritic(len(P.ACTIONS))
+P.load_weights(model, state["model"]); model.eval()
 
 env = MarioGymnasium(f"SuperMarioBros-{stage}-v0")
 fs = P.FrameStack(1)

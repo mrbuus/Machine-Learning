@@ -14,6 +14,9 @@ from gym_super_mario_bros.actions import SIMPLE_MOVEMENT
 from nes_py.wrappers import JoypadSpace
 import cv2
 
+# SIMPLE_MOVEMENT (7) + "down": 8-4-iin hooloigoor oroход dooshoo darah heregtei
+ACTIONS = SIMPLE_MOVEMENT + [["down"]]
+
 class MarioGymnasium(gym.Env):
     """old gym Mario -> gymnasium, frame skip 4, gray 84x84. stages ogvol episode burt neg uyeiig magadlalaar songono"""
     metadata = {"render_modes": ["rgb_array"]}
@@ -24,11 +27,11 @@ class MarioGymnasium(gym.Env):
         self.made = {}  # uyeiin emulator-iig anh heregleh uyd ni uusgene
         self.env = None if stages else self._make(level)
         self.skip, self.stuck_steps, self.flag_bonus = skip, stuck_steps, flag_bonus
-        self.action_space = gym.spaces.Discrete(len(SIMPLE_MOVEMENT))
+        self.action_space = gym.spaces.Discrete(len(ACTIONS))
         self.observation_space = gym.spaces.Box(0, 255, (84, 84, 1), np.uint8)
         self.frame, self.best_x, self.last_x, self.idle = None, 0, 0, 0
     def _make(self, level):
-        return JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True), SIMPLE_MOVEMENT)
+        return JoypadSpace(gym_super_mario_bros.make(level, apply_api_compatibility=True), ACTIONS)
     def set_weights(self, w):
         w = np.asarray(w, dtype=np.float64)
         self.weights = w / w.sum()
@@ -43,23 +46,24 @@ class MarioGymnasium(gym.Env):
                 self.made[st] = self._make(f"SuperMarioBros-{st}-v0")
             self.env = self.made[st]
         f, info = self.env.reset()  # JoypadSpace seed avahgui
-        self.best_x, self.last_x, self.idle = 0, 40, 0  # Mario x=40-oos ehelne
+        self.best_x, self.last_x, self.idle = 40, 40, 0  # Mario x=40-oos ehelne
         return self._obs(f), {"sid": self.sid}
     def step(self, a):
-        total = 0.0
         for _ in range(self.skip):
             f, r, term, trunc, info = self.env.step(int(a))
-            total += r
             if term or trunc: break
-        total /= 15.0
-        if info["flag_get"]:
-            total += self.flag_bonus  # sangiin reward-d tug hursnii shagnal baihgui
-        # ahitsgui bol episode-iig duusgana: mukhar gazar (1-2-iin warp zone), toirog (4-4) deer alham urehgui
+        # Shagnal: zovhon ene episode-d hursen hamgiin hol x-ees tsaash ahisan zai (px / 15).
+        # Sangiin shagnal x-iin zoruug ogdog tul toirog tsaizad (4-4, 7-4) butsaj garaad dahin shagnal avch baisan.
         x = int(info["x_pos"])
-        if abs(x - self.last_x) > 50: self.best_x, self.idle = x, 0  # hooloigoor orj oor heseg ruu shiljsen: toollogiig shineer ehelne
-        elif x > self.best_x: self.best_x, self.idle = x, 0
+        jump = abs(x - self.last_x) > 50  # hooloi, toirog: oor heseg ruu shiljsen
+        if jump and x > self.best_x: self.best_x = x  # uragshaa shiljsen zaid shagnal ogohgui
+        gain = min(max(x - self.best_x, 0), 16)
+        if gain > 0 or jump: self.idle = 0  # butsaj shiljsen bol 150 alhamd omnoh deed x-ee davah yostoi
         else: self.idle += 1
-        self.last_x = x
+        self.best_x, self.last_x = max(self.best_x, x), x
+        total = gain / 15.0
+        if info["flag_get"]: total += self.flag_bonus
+        elif term: total -= 1.0  # uhel
         stuck = bool(self.stuck_steps and self.idle >= self.stuck_steps and not term)
         info["sid"], info["stuck"] = self.sid, stuck
         return self._obs(f), total, term, trunc or stuck, info
