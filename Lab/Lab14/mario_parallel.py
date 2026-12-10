@@ -1,7 +1,8 @@
 # Lab 14, Daalgavar 2: neg agentiig olon huvilj zereg toglui surgah.
 # Ehlel: dgriff777/SuperMarioRL-iin 32 uyeiig toglodog pretrained MarioNET (ResNet + LSTM).
 # Nemelt: LSTM-iin ard GRU (ehendee 0 nemelttei tul pretrained toglolt oorchlogdohgui).
-# Surgalt: N actor process zereg toglono, 1 learner (GPU) tednii toglosoon rollout-oor zereg surna (IMPALA, V-trace).
+# Surgalt: N worker process (4 ni) buh uyeiin orchnuudiig zereg alhuulna, 1 learner (GPU) tednii nuhtsul batch-aar surna.
+# Zagvariin gargaltiig learner deer GPU-gaar buh orchind neg dor (batch) gargana: worker bolgon CPU deer zagvar ajilluulahgui.
 import os, time, csv, math
 
 # shortcut: numpy 2 + nes-py 8.2.1 / gym-super-mario-bros 7.4.0 uint8 overflow; drop when upstream fixes it
@@ -177,12 +178,13 @@ class MarioNet(nn.Module):
             x = b(x)
         return F.relu(self.fc(F.relu(x).flatten(1)))
 
-    def core(self, feat, state):
+    def core(self, feat, state, detach_critic=False):
         h, c, g = state
         h, c = self.lstm(feat, (h, c))
         g = self.gru(h, g)
         out = h + self.gru_out(g)
-        return self.actor_linear(out), self.critic_linear(out).squeeze(-1), (h, c, g)
+        v = self.critic_linear(out.detach() if detach_critic else out)  # detach: critic-iin gradient trunk-iig buzurgui
+        return self.actor_linear(out), v.squeeze(-1), (h, c, g)
 
     @staticmethod
     def zero_state(batch=1, device="cpu"):
@@ -206,56 +208,10 @@ def stage_sampler(rng, ema):
     return pick
 
 
-def actor(rank, shared, version, lock, queue, ema, stop, T, seed):
-    torch.set_num_threads(1)
-    rng = np.random.default_rng(seed + rank)
-    model, local_v = MarioNet(), -1
-    model.eval()
-    env = MarioEnv(stage_sampler(rng, ema), tps=300, seed=seed + rank)
-    obs, state = env.reset(), MarioNet.zero_state()
-    while not stop.is_set():
-        if version.value != local_v:  # learner shine jin gargasan bol tataj avna
-            with lock:
-                model.load_state_dict(shared.state_dict())
-                local_v = version.value
-        init = torch.cat(state).numpy()
-        O, A, R, D, L, eps = [obs], [], [], [], [], []
-        with torch.no_grad():
-            for _ in range(T):
-                logits, _, state = model.core(model.features(torch.from_numpy(obs)[None]), state)
-                a = int(torch.multinomial(F.softmax(logits, 1), 1))
-                obs, r, done, info = env.step(a)
-                A.append(a); R.append(r); D.append(done); L.append(logits[0].numpy())
-                if done:
-                    eps.append(info)
-                    obs, state = env.reset(), MarioNet.zero_state()
-                O.append(obs)
-        item = dict(obs=np.stack(O), act=np.array(A), rew=np.array(R, np.float32), done=np.array(D),
-                    logits=np.stack(L), state=init, eps=eps, v=local_v)
-        while not stop.is_set():
-            try:
-                queue.put(item, timeout=1)
-                break
-            except Exception:  # queue duuren: learner zavgui baina
-                pass
-
-
-def vtrace(behav_logp, target_logp, rewards, discounts, values, bootstrap):
-    """IMPALA V-trace (rho, c 1-eer taslana). Buh tensor (T, B). Actor-iin jin learner-ees 1-2 alham hotsorson ch zov"""
-    rhos = torch.exp(target_logp - behav_logp).clamp(max=1.0)
-    next_v = torch.cat([values[1:], bootstrap[None]])
-    deltas = rhos * (rewards + discounts * next_v - values)
-    acc, out = torch.zeros_like(bootstrap), []
-    for t in reversed(range(len(deltas))):
-        acc = deltas[t] + discounts[t] * rhos[t] * acc
-        out.append(acc)
-    vs = torch.stack(out[::-1]) + values
-    next_vs = torch.cat([vs[1:], bootstrap[None]])
-    return vs, rhos * (rewards + discounts * next_vs - values)
-
-
-def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5):
-    """B rollout-iig neg dor: CNN-iig buh frame deer batch-aar, LSTM/GRU-g tsag tsagaar n ajilluulna"""
+def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, warmup=False):
+    """B rollout-iig neg dor: CNN-iig buh frame deer batch-aar, LSTM/GRU-g tsag tsagaar n ajilluulna.
+    warmup=True: zuvhun critic surna (pretrained critic ene shine shagnaliin hemjeeniin tulhuur tohiruulagdaagui,
+    shuud buh yumiig surgaval pretrained policy-g aldana)"""
     obs = torch.from_numpy(np.stack([b["obs"] for b in batch])).to(device)  # (B, T+1, 4, 80, 80)
     B, T1 = obs.shape[:2]
     feat = model.features(obs.flatten(0, 1)).view(B, T1, -1)
@@ -263,7 +219,7 @@ def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5)
     done = torch.from_numpy(np.stack([b["done"] for b in batch])).to(device).float().T  # (T, B)
     logits, values = [], []
     for t in range(T1):
-        lg, v, state = model.core(feat[:, t], state)
+        lg, v, state = model.core(feat[:, t], state, detach_critic=warmup)
         logits.append(lg); values.append(v)
         if t < T1 - 1:
             state = tuple(s * (1 - done[t])[:, None] for s in state)  # episode duusval sanah oig arilgana
@@ -276,24 +232,48 @@ def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5)
     behav_logp = F.log_softmax(behav, -1).gather(-1, act[..., None]).squeeze(-1)
     with torch.no_grad():
         vs, adv = vtrace(behav_logp, target_logp, rew, gamma * (1 - done), values[:-1], values[-1])
+        adv = (adv - adv.mean()) / (adv.std() + 1e-6)  # advantage normchlol: jijig batch-iin shuugian bagasgana
     pg = -(target_logp * adv).mean()
     v_loss = 0.5 * ((vs - values[:-1]) ** 2).mean()
     ent = -(logp.exp() * logp).sum(-1).mean()
-    loss = pg + v_coef * v_loss - ent_coef * ent
+    loss = v_coef * v_loss if warmup else pg + v_coef * v_loss - ent_coef * ent
     opt.zero_grad()
     loss.backward()
-    gn = nn.utils.clip_grad_norm_(model.parameters(), 40.0)
+    gn = nn.utils.clip_grad_norm_(model.parameters(), 5.0)
     opt.step()
     return dict(pg=pg.item(), v=v_loss.item(), ent=ent.item(), gn=float(gn))
 
 
-def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_actors=4, T=32, batch=4,
-          lr=1e-4, seed=1, log_every=60, ckpt_every=1200):
-    """n_actors process zereg toglono, end (learner) tednii rollout-oor zereg surna. Hugatsaa/alhmaar zogsono."""
+def worker(rank, conn, ema, n_envs, seed):
+    """Neg CPU process n_envs orchiig alhuulna. Main process-oos (alhmuud) avch, (obs, shagnal, done, info) butsaana.
+    Zagvar ene process-t ajillahgui, tul CPU zuvhun emulator deer zartsuulagdana."""
+    torch.set_num_threads(1)
+    rng = np.random.default_rng(seed + rank)
+    envs = [MarioEnv(stage_sampler(rng, ema), tps=300, seed=seed + rank * 100 + i) for i in range(n_envs)]
+    while True:
+        cmd, arg = conn.recv()
+        if cmd == "close":
+            break
+        if cmd == "reset":
+            conn.send(np.stack([e.reset() for e in envs]))
+            continue
+        obs, rew, done, infos = [], np.zeros(n_envs, np.float32), np.zeros(n_envs, bool), []
+        for i, (e, a) in enumerate(zip(envs, arg)):
+            o, rew[i], done[i], info = e.step(int(a))
+            if done[i]:
+                infos.append(info)
+                o = e.reset()
+            obs.append(o)
+        conn.send((np.stack(obs), rew, done, infos))
+
+
+def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_workers=4, envs_per_worker=4, T=32,
+          lr=3e-5, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200):
+    """n_workers process (CPU) n_workers*envs_per_worker orchiig zereg alhuulna; learner (GPU) buh orchind neg dor
+    zagvariin gargaltiig gargaj, T alhmiin tuuhiig tsugluulaad surna. Hugatsaa/alhmaar zogsono."""
     os.makedirs(out, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    if device == "cpu":
-        torch.set_num_threads(max(1, (os.cpu_count() or 4) - n_actors))
+    N = n_workers * envs_per_worker
     model = MarioNet().to(device)
     opt = torch.optim.Adam(model.parameters(), lr=lr, amsgrad=True)
     steps, updates, elapsed0 = 0, 0, 0.0
@@ -304,19 +284,29 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_ac
         model.load_state_dict(ck["model"]); opt.load_state_dict(ck["opt"])
         steps, updates, elapsed0 = ck["steps"], ck["updates"], ck["elapsed"]
         ema[:] = ck["ema"]
+        warmup_updates = 0
         print(f"resume: {steps:,} alham, {elapsed0 / 3600:.2f} tsag")
     else:
         loaded, new = load_pretrained(model, pretrained)
         print(f"pretrained: {len(loaded)} tensor huulsan, shine: {new}")
-    shared = MarioNet()
-    shared.load_state_dict({k: v.cpu() for k, v in model.state_dict().items()})
-    shared.share_memory()
-    version, lock, stop = ctx.Value("i", 0), ctx.Lock(), ctx.Event()
-    queue = ctx.Queue(maxsize=2 * n_actors)
-    procs = [ctx.Process(target=actor, args=(r, shared, version, lock, queue, ema, stop, T, seed + 1000 * updates),
-                         daemon=True) for r in range(n_actors)]
-    for p in procs:
-        p.start()
+    pipes, procs = [], []
+    for r in range(n_workers):
+        parent, child = ctx.Pipe()
+        p = ctx.Process(target=worker, args=(r, child, ema, envs_per_worker, seed + 1000 * updates), daemon=True)
+        p.start(); pipes.append(parent); procs.append(p)
+
+    def vec_reset():
+        for c in pipes:
+            c.send(("reset", None))
+        return np.concatenate([c.recv() for c in pipes])
+
+    def vec_step(act):
+        for i, c in enumerate(pipes):
+            c.send(("step", act[i * envs_per_worker:(i + 1) * envs_per_worker]))
+        res = [c.recv() for c in pipes]
+        return (np.concatenate([r[0] for r in res]), np.concatenate([r[1] for r in res]),
+                np.concatenate([r[2] for r in res]), [i for r in res for i in r[3]])
+
     new_log = not (resume and os.path.exists(f"{out}/metrics.csv"))
     fcsv = open(f"{out}/metrics.csv", "a", newline="", encoding="utf-8")
     wr = csv.writer(fcsv)
@@ -326,23 +316,35 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_ac
     t0 = time.time() - elapsed0
     last_log = last_ck = time.time()
     s_at_log, hist, life_ret, flags = steps, [], [], []
+    obs, state = vec_reset(), MarioNet.zero_state(N, device)
     try:
         while steps < total_steps and time.time() - t0 < hours * 3600:
-            items = [queue.get(timeout=600) for _ in range(batch)]  # actor unaval aldaa ogno
-            st = learn_step(model, opt, items, device)
-            with lock:
-                shared.load_state_dict({k: v.detach().cpu() for k, v in model.state_dict().items()})
-                version.value += 1
-            updates += 1
-            steps += sum(len(it["act"]) for it in items)
-            st["lag"] = float(np.mean([version.value - 1 - it["v"] for it in items]))
-            hist.append(st)
-            for it in items:
-                for e in it["eps"]:
+            warm = updates < warmup_updates
+            for g in opt.param_groups:
+                g["lr"] = 3e-4 if warm else lr
+            init = torch.cat(state, 1).cpu().numpy()
+            O, A, R, D, L = [obs], [], [], [], []
+            for _ in range(T):
+                with torch.no_grad():
+                    lg, _, state = model.core(model.features(torch.from_numpy(obs).to(device)), state)
+                    a = torch.multinomial(F.softmax(lg, 1), 1).squeeze(1)
+                obs, r, d, infos = vec_step(a.cpu().numpy())
+                keep = torch.from_numpy(1.0 - d.astype(np.float32)).to(device)[:, None]
+                state = tuple(s * keep for s in state)
+                A.append(a.cpu().numpy()); R.append(r); D.append(d); L.append(lg.cpu().numpy()); O.append(obs)
+                for e in infos:
                     flags.append(e["flag"])
                     i = STAGES.index(e["stage"])
                     ema[i] = 0.97 * ema[i] + 0.03 * float(e["flag"])
-                life_ret.append(float(it["rew"].sum()))
+            O, A, R, D, L = np.stack(O), np.stack(A), np.stack(R), np.stack(D), np.stack(L)  # (T+1|T, N, ...)
+            batch = [dict(obs=O[:, i], act=A[:, i], rew=R[:, i], done=D[:, i], logits=L[:, i], state=init[i])
+                     for i in range(N)]
+            st = learn_step(model, opt, batch, device, warmup=warm)
+            st["lag"] = 0.0  # on-policy: orchind avsan zagvar ni surgaj bui zagvartai yag adil
+            hist.append(st)
+            updates += 1
+            steps += T * N
+            life_ret.extend(R.sum(0).tolist())
             now = time.time()
             if now - last_log >= log_every:
                 m = {k: np.mean([h[k] for h in hist]) for k in hist[0]}
@@ -352,20 +354,19 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_ac
                        round(float(np.mean(ema[:])), 3)]
                 wr.writerow(row); fcsv.flush()
                 print("tsag {} alham {:,} sps {} update {} pg {} v {} ent {} lag {} rollout_return {} tug {} uye_tug {}"
-                      .format(*row), flush=True)
+                      .format(*row), "(critic warmup)" if warm else "", flush=True)
                 hist, s_at_log, last_log = [], steps, now
             if now - last_ck >= ckpt_every:
                 save(out, model, opt, steps, updates, now - t0, ema)
                 last_ck = now
     finally:
-        stop.set()
         save(out, model, opt, steps, updates, time.time() - t0, ema)
         fcsv.close()
-        while True:  # actoruud put deer huleehgui baihaar queue-g hoosolno
+        for c in pipes:
             try:
-                queue.get_nowait()
+                c.send(("close", None))
             except Exception:
-                break
+                pass
         for p in procs:
             p.join(timeout=10)
             if p.is_alive():
