@@ -208,6 +208,20 @@ def stage_sampler(rng, ema):
     return pick
 
 
+def vtrace(behav_logp, target_logp, rewards, discounts, values, bootstrap):
+    """IMPALA V-trace (rho, c 1-eer taslana). Buh tensor (T, B). Actor-iin jin learner-ees 1-2 alham hotsorson ch zov"""
+    rhos = torch.exp(target_logp - behav_logp).clamp(max=1.0)
+    next_v = torch.cat([values[1:], bootstrap[None]])
+    deltas = rhos * (rewards + discounts * next_v - values)
+    acc, out = torch.zeros_like(bootstrap), []
+    for t in reversed(range(len(deltas))):
+        acc = deltas[t] + discounts[t] * rhos[t] * acc
+        out.append(acc)
+    vs = torch.stack(out[::-1]) + values
+    next_vs = torch.cat([vs[1:], bootstrap[None]])
+    return vs, rhos * (rewards + discounts * next_vs - values)
+
+
 def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, warmup=False):
     """B rollout-iig neg dor: CNN-iig buh frame deer batch-aar, LSTM/GRU-g tsag tsagaar n ajilluulna.
     warmup=True: zuvhun critic surna (pretrained critic ene shine shagnaliin hemjeeniin tulhuur tohiruulagdaagui,
