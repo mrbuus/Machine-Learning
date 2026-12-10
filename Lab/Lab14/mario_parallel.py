@@ -224,7 +224,7 @@ def vtrace(behav_logp, target_logp, rewards, discounts, values, bootstrap):
     return vs, rhos * (rewards + discounts * next_vs - values)
 
 
-def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, warmup=False):
+def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, kl_coef=0.0, warmup=False):
     """B rollout-iig neg dor: CNN-iig buh frame deer batch-aar, LSTM/GRU-g tsag tsagaar n ajilluulna.
     warmup=True: zuvhun critic surna (pretrained critic ene shine shagnaliin hemjeeniin tulhuur tohiruulagdaagui,
     shuud buh yumiig surgaval pretrained policy-g aldana)"""
@@ -252,12 +252,15 @@ def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5,
     pg = -(target_logp * adv).mean()
     v_loss = 0.5 * ((vs - values[:-1]) ** 2).mean()
     ent = -(logp.exp() * logp).sum(-1).mean()
-    loss = v_coef * v_loss if warmup else pg + v_coef * v_loss - ent_coef * ent
+    # KL(pretrained || odoogiin): rollout-iin uyd hadgalsan pretrained-iin logits-oos hol zailahiig torguulna
+    ref = F.log_softmax(torch.from_numpy(np.stack([b["ref"] for b in batch])).to(device).transpose(0, 1), -1)
+    kl = (ref.exp() * (ref - logp)).sum(-1).mean()
+    loss = v_coef * v_loss if warmup else pg + v_coef * v_loss - ent_coef * ent + kl_coef * kl
     opt.zero_grad()
     loss.backward()
     gn = nn.utils.clip_grad_norm_(model.parameters(), 5.0)
     opt.step()
-    return dict(pg=pg.item(), v=v_loss.item(), ent=ent.item(), gn=float(gn))
+    return dict(pg=pg.item(), v=v_loss.item(), ent=ent.item(), kl=kl.item(), gn=float(gn))
 
 
 def worker(rank, conn, ema, n_envs, seed):
@@ -284,7 +287,7 @@ def worker(rank, conn, ema, n_envs, seed):
 
 
 def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_workers=4, envs_per_worker=4, T=32,
-          lr=1e-5, ent_coef=0.0, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200):
+          lr=1e-5, ent_coef=0.0, kl_coef=1.0, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200):
     """n_workers process (CPU) n_workers*envs_per_worker orchiig zereg alhuulna; learner (GPU) buh orchind neg dor
     zagvariin gargaltiig gargaj, T alhmiin tuuhiig tsugluulaad surna. Hugatsaa/alhmaar zogsono."""
     os.makedirs(out, exist_ok=True)
@@ -305,6 +308,9 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
     else:
         loaded, new = load_pretrained(model, pretrained)
         print(f"pretrained: {len(loaded)} tensor huulsan, shine: {new}")
+    ref = MarioNet().to(device)  # hodolgoongui pretrained: KL zangaa (32 uyiin chadvaraa martahgui)
+    load_pretrained(ref, pretrained)
+    ref.eval().requires_grad_(False)
     pipes, procs = [], []
     for r in range(n_workers):
         parent, child = ctx.Pipe()
@@ -327,36 +333,40 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
     fcsv = open(f"{out}/metrics.csv", "a", newline="", encoding="utf-8")
     wr = csv.writer(fcsv)
     if new_log:
-        wr.writerow(["hours", "steps", "sps", "updates", "pg", "v", "ent", "lag", "rollout_return", "flag_rate",
+        wr.writerow(["hours", "steps", "sps", "updates", "pg", "v", "ent", "kl", "rollout_return", "flag_rate",
                      "stage_flag_mean"])
     t0 = time.time() - elapsed0
     last_log = last_ck = time.time()
     s_at_log, hist, life_ret, flags = steps, [], [], []
     obs, state = vec_reset(), MarioNet.zero_state(N, device)
+    rstate = MarioNet.zero_state(N, device)
     try:
         while steps < total_steps and time.time() - t0 < hours * 3600:
             warm = updates < warmup_updates
             for g in opt.param_groups:
                 g["lr"] = 3e-4 if warm else lr
             init = torch.cat(state, 1).cpu().numpy()
-            O, A, R, D, L = [obs], [], [], [], []
+            O, A, R, D, L, RL = [obs], [], [], [], [], []
             for _ in range(T):
                 with torch.no_grad():
-                    lg, _, state = model.core(model.features(torch.from_numpy(obs).to(device)), state)
+                    x = torch.from_numpy(obs).to(device)
+                    lg, _, state = model.core(model.features(x), state)
+                    rl, _, rstate = ref.core(ref.features(x), rstate)
                     a = torch.multinomial(F.softmax(lg, 1), 1).squeeze(1)
                 obs, r, d, infos = vec_step(a.cpu().numpy())
                 keep = torch.from_numpy(1.0 - d.astype(np.float32)).to(device)[:, None]
                 state = tuple(s * keep for s in state)
+                rstate = tuple(s * keep for s in rstate)
                 A.append(a.cpu().numpy()); R.append(r); D.append(d); L.append(lg.cpu().numpy()); O.append(obs)
+                RL.append(rl.cpu().numpy())
                 for e in infos:
                     flags.append(e["flag"])
                     i = STAGES.index(e["stage"])
                     ema[i] = 0.97 * ema[i] + 0.03 * float(e["flag"])
-            O, A, R, D, L = np.stack(O), np.stack(A), np.stack(R), np.stack(D), np.stack(L)  # (T+1|T, N, ...)
-            batch = [dict(obs=O[:, i], act=A[:, i], rew=R[:, i], done=D[:, i], logits=L[:, i], state=init[i])
-                     for i in range(N)]
-            st = learn_step(model, opt, batch, device, ent_coef=ent_coef, warmup=warm)
-            st["lag"] = 0.0  # on-policy: orchind avsan zagvar ni surgaj bui zagvartai yag adil
+            O, A, R, D, L, RL = np.stack(O), np.stack(A), np.stack(R), np.stack(D), np.stack(L), np.stack(RL)
+            batch = [dict(obs=O[:, i], act=A[:, i], rew=R[:, i], done=D[:, i], logits=L[:, i], ref=RL[:, i],
+                          state=init[i]) for i in range(N)]
+            st = learn_step(model, opt, batch, device, ent_coef=ent_coef, kl_coef=kl_coef, warmup=warm)
             hist.append(st)
             updates += 1
             steps += T * N
@@ -365,11 +375,11 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
             if now - last_log >= log_every:
                 m = {k: np.mean([h[k] for h in hist]) for k in hist[0]}
                 row = [round((now - t0) / 3600, 3), steps, round((steps - s_at_log) / (now - last_log)), updates,
-                       round(m["pg"], 4), round(m["v"], 4), round(m["ent"], 3), round(m["lag"], 2),
+                       round(m["pg"], 4), round(m["v"], 4), round(m["ent"], 3), round(m["kl"], 4),
                        round(float(np.mean(life_ret[-400:])), 3), round(float(np.mean(flags[-200:] or [0])), 3),
                        round(float(np.mean(ema[:])), 3)]
                 wr.writerow(row); fcsv.flush()
-                print("tsag {} alham {:,} sps {} update {} pg {} v {} ent {} lag {} rollout_return {} tug {} uye_tug {}"
+                print("tsag {} alham {:,} sps {} update {} pg {} v {} ent {} kl {} rollout_return {} tug {} uye_tug {}"
                       .format(*row), "(critic warmup)" if warm else "", flush=True)
                 hist, s_at_log, last_log = [], steps, now
             if now - last_ck >= ckpt_every:
