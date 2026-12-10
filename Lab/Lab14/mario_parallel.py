@@ -201,10 +201,12 @@ def load_pretrained(model, path):
 
 
 def stage_sampler(rng, ema):
-    """Tug avch chadahgui baigaa uyeiig ilüü olon toglui: p ~ (1 - tug avah davtamj) + 0.05"""
+    """Uye bur zaaval toglogdono: p = 0.5 * jigd + 0.5 * (1 - tug avah davtamj + 0.05). Jigd huvi ni
+    pretrained-iin chadah uyeiig martahaas sergiilne (omnoh run-d zuvhun hund uyeer surahad muudsan)"""
     def pick():
         w = 1.05 - np.asarray(ema[:], dtype=np.float64)
-        return STAGES[int(rng.choice(len(STAGES), p=w / w.sum()))]
+        p = 0.5 / len(STAGES) + 0.5 * w / w.sum()
+        return STAGES[int(rng.choice(len(STAGES), p=p))]
     return pick
 
 
@@ -282,7 +284,7 @@ def worker(rank, conn, ema, n_envs, seed):
 
 
 def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_workers=4, envs_per_worker=4, T=32,
-          lr=3e-5, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200):
+          lr=1e-5, ent_coef=0.0, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200):
     """n_workers process (CPU) n_workers*envs_per_worker orchiig zereg alhuulna; learner (GPU) buh orchind neg dor
     zagvariin gargaltiig gargaj, T alhmiin tuuhiig tsugluulaad surna. Hugatsaa/alhmaar zogsono."""
     os.makedirs(out, exist_ok=True)
@@ -353,7 +355,7 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
             O, A, R, D, L = np.stack(O), np.stack(A), np.stack(R), np.stack(D), np.stack(L)  # (T+1|T, N, ...)
             batch = [dict(obs=O[:, i], act=A[:, i], rew=R[:, i], done=D[:, i], logits=L[:, i], state=init[i])
                      for i in range(N)]
-            st = learn_step(model, opt, batch, device, warmup=warm)
+            st = learn_step(model, opt, batch, device, ent_coef=ent_coef, warmup=warm)
             st["lag"] = 0.0  # on-policy: orchind avsan zagvar ni surgaj bui zagvartai yag adil
             hist.append(st)
             updates += 1
@@ -394,6 +396,7 @@ def save(out, model, opt, steps, updates, elapsed, ema):
     torch.save(dict(model=sd, opt=opt.state_dict(), steps=steps, updates=updates, elapsed=elapsed, ema=list(ema[:])),
                f"{out}/ckpt.pt")
     torch.save(sd, f"{out}/mario_gru.pt")
+    torch.save(sd, f"{out}/snap_{int(elapsed / 60):04d}.pt")  # minut tutamd zagvar; daraa n 32 uye deer shalgaj sainiig songono
 
 
 def eval_stage(args):
