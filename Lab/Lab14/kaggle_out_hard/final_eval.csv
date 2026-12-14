@@ -1,0 +1,7 @@
+model,flag,first_life,mean_x
+pretrained,30,26,3032.0625
+dist_snap_0015,30,26,3032.21875
+dist_snap_0030,26,21,2989.78125
+dist_snap_0045,30,28,3032.34375
+dist_snap_0060,31,28,3032.6875
+dist_snap_0075,29,27,3024.96875
