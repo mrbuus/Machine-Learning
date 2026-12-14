@@ -57,6 +57,7 @@ class MarioEnv:
         self.frontier, self.from_front, self.front_x, self.front_age = frontier, False, {}, {}
         self.real_done, self.record, self.rgb = True, record, []
         self.frames = 0
+        self.noops = None  # togtmol noop-iin too (demo-g dahin toglulhad); None bol 0..noop_max sanamsargui
 
     def _raw(self, a):
         f, _, term, trunc, info = self.env.step(a)
@@ -90,7 +91,7 @@ class MarioEnv:
         self.lives = int(u._life)
         w, s = map(int, self.stage.split("-"))
         self.time_level = max(STAGE_TIME[w][s - 1] - self.tps, 0)
-        for _ in range(int(self.rng.integers(0, self.noop_max + 1))):
+        for _ in range(int(self.rng.integers(0, self.noop_max + 1)) if self.noops is None else self.noops):
             self.last, done, _ = self._raw(0)
             if done:  # noop-iin uyd ukhsen: uyeiig ehnees n
                 self.last, _ = self.env.reset()
@@ -243,7 +244,46 @@ def vtrace(behav_logp, target_logp, rewards, discounts, values, bootstrap):
     return vs, rhos * (rewards + discounts * next_vs - values)
 
 
-def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, kl_coef=0.0, pg_coef=1.0, warmup=False):
+class Demos:
+    """Behavior cloning: demonstration (ehleliin noop, uildliin daraalal)-uudiig orchnoor dahin toglulj (obs, uildel)
+    bolgono. loss(): demo bureer daraagiin T alhmiig (toirch) avch cross-entropy bodno. LSTM/GRU tolov demo bureer
+    chunk hoorond urgeljilne (truncated BPTT), demo duusahad 0 bolno"""
+
+    def __init__(self, stage, demos, T, device):
+        self.T, self.O, self.A = T, [], []
+        for d in demos:
+            env = MarioEnv(lambda: stage, tps=400)
+            env.noops = d["noops"]
+            obs = [env.reset()]
+            for a in d["seq"]:
+                o, _, done, info = env.step(a)
+                obs.append(o)
+            assert done and info["flag"], f"demo (noop {d['noops']}) tug avsangui"
+            self.O.append(torch.from_numpy(np.stack(obs[:-1])).to(device))
+            self.A.append(torch.tensor(d["seq"], device=device))
+        self.pos = [0] * len(demos)
+        self.state = MarioNet.zero_state(len(demos), device)
+
+    def loss(self, model):
+        ar = torch.arange(self.T, device=self.A[0].device)
+        idx = [(p + ar) % len(a) for p, a in zip(self.pos, self.A)]
+        self.pos = [int(i[-1] + 1) % len(a) for i, a in zip(idx, self.A)]
+        obs = torch.stack([o[i] for o, i in zip(self.O, idx)])  # (D, T, 4, 80, 80)
+        act = torch.stack([a[i] for a, i in zip(self.A, idx)])
+        last = torch.stack([i == len(a) - 1 for a, i in zip(self.A, idx)]).float()
+        feat = model.features(obs.flatten(0, 1)).view(len(idx), self.T, -1)
+        state, logits = self.state, []
+        for t in range(self.T):
+            lg, _, state = model.core(feat[:, t], state)
+            logits.append(lg)
+            state = tuple(s * (1 - last[:, t])[:, None] for s in state)
+        self.state = tuple(s.detach() for s in state)
+        lg = torch.stack(logits, 1).flatten(0, 1)
+        return F.cross_entropy(lg, act.flatten()), (lg.argmax(1) == act.flatten()).float().mean().item()
+
+
+def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, kl_coef=0.0, pg_coef=1.0, warmup=False,
+               bc=None, bc_coef=1.0):
     """B rollout-iig neg dor: CNN-iig buh frame deer batch-aar, LSTM/GRU-g tsag tsagaar n ajilluulna.
     warmup=True: zuvhun critic surna (pretrained critic ene shine shagnaliin hemjeeniin tulhuur tohiruulagdaagui,
     shuud buh yumiig surgaval pretrained policy-g aldana)"""
@@ -275,11 +315,13 @@ def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5,
     ref = F.log_softmax(torch.from_numpy(np.stack([b["ref"] for b in batch])).to(device).transpose(0, 1), -1)
     kl = (ref.exp() * (ref - logp)).sum(-1).mean()
     loss = v_coef * v_loss if warmup else pg_coef * pg + v_coef * v_loss - ent_coef * ent + kl_coef * kl
+    bc_loss, bc_acc = bc.loss(model) if bc is not None and not warmup else (torch.zeros((), device=device), 0.0)
+    loss = loss + bc_coef * bc_loss
     opt.zero_grad()
     loss.backward()
     gn = nn.utils.clip_grad_norm_(model.parameters(), 5.0)
     opt.step()
-    return dict(pg=pg.item(), v=v_loss.item(), ent=ent.item(), kl=kl.item(), gn=float(gn))
+    return dict(pg=pg.item(), v=v_loss.item(), ent=ent.item(), kl=kl.item(), gn=float(gn), bc=bc_loss.item(), bc_acc=bc_acc)
 
 
 def worker(rank, conn, ema, n_envs, seed, stages=STAGES, frontier=0.0):
@@ -308,11 +350,13 @@ def worker(rank, conn, ema, n_envs, seed, stages=STAGES, frontier=0.0):
 
 def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_workers=4, envs_per_worker=4, T=32,
           lr=1e-5, ent_coef=0.0, kl_coef=1.0, warmup_updates=60, seed=1, log_every=60, ckpt_every=1200,
-          stages=STAGES, frontier=0.0, teachers=None, pg_coef=1.0, v_coef=0.5):
+          stages=STAGES, frontier=0.0, teachers=None, pg_coef=1.0, v_coef=0.5, demos=None, demo_stage="8-4", bc_coef=1.0):
     """n_workers process (CPU) n_workers*envs_per_worker orchiig zereg alhuulna; learner (GPU) buh orchind neg dor
     zagvariin gargaltiig gargaj, T alhmiin tuuhiig tsugluulaad surna. Hugatsaa/alhmaar zogsono.
     stages/frontier: zovhon hund uyenuud deer, hund hesgees ni ehluulj surgah (specialist).
-    teachers {uye: jin}: KL zangaa uye bureer ondoo bagshtai (distillation: pg_coef=0, busad uyed pretrained)."""
+    teachers {uye: jin}: KL zangaa uye bureer ondoo bagshtai (distillation: pg_coef=0, busad uyed pretrained).
+    demos: demo_stage-iin demonstration-uud; update bur behavior cloning loss nemne (ter uyeiig stages-aas hasna).
+    pretrained n .pt baij bolno (omnoh run-iin shildeg agent): ehlel ba 0-r bagsh n ter bolno."""
     os.makedirs(out, exist_ok=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     N = n_workers * envs_per_worker
@@ -328,9 +372,12 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
         ema[:] = ck["ema"]
         warmup_updates = 0
         print(f"resume: {steps:,} alham, {elapsed0 / 3600:.2f} tsag")
-    else:
+    elif pretrained.endswith(".dat"):
         loaded, new = load_pretrained(model, pretrained)
         print(f"pretrained: {len(loaded)} tensor huulsan, shine: {new}")
+    else:
+        model.load_state_dict(torch.load(pretrained, map_location=device, weights_only=True))
+    bc = Demos(demo_stage, demos, T, device) if demos else None
     # hodolgoongui bagsh: 0 = pretrained (KL zangaa, 32 uyiin chadvaraa martahgui), busad ni uyenii specialist
     paths = [pretrained] + sorted(set((teachers or {}).values()))
     refs = []
@@ -404,7 +451,7 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
             batch = [dict(obs=O[:, i], act=A[:, i], rew=R[:, i], done=D[:, i], logits=L[:, i], ref=RL[:, i],
                           state=init[i]) for i in range(N)]
             st = learn_step(model, opt, batch, device, ent_coef=ent_coef, kl_coef=kl_coef, pg_coef=pg_coef,
-                            v_coef=v_coef, warmup=warm)
+                            v_coef=v_coef, warmup=warm, bc=bc, bc_coef=bc_coef)
             hist.append(st)
             updates += 1
             steps += T * N
@@ -418,7 +465,7 @@ def train(out, pretrained, resume=None, total_steps=10_000_000, hours=10.5, n_wo
                        round(float(np.mean(ema[:])), 3)]
                 wr.writerow(row); fcsv.flush()
                 print("tsag {} alham {:,} sps {} update {} pg {} v {} ent {} kl {} rollout_return {} tug {} uye_tug {}"
-                      .format(*row), "(critic warmup)" if warm else "", flush=True)
+                      .format(*row), "(critic warmup)" if warm else "", f"bc {m['bc']:.4f} acc {m['bc_acc']:.3f}" if bc else "", flush=True)
                 hist, s_at_log, last_log = [], steps, now
             if now - last_ck >= ckpt_every:
                 save(out, model, opt, steps, updates, now - t0, ema)
