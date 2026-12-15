@@ -135,7 +135,348 @@ def cover(prs):
     text(s.shapes, 10.85, 6.4, 2.0, 0.8, "Магадлал = ?\nDKT таамаглана", 22, INK, font=HAND, align=PP_ALIGN.CENTER, rot=-5)
 
 
+# ---------------------------------------------------------------- нийтлэг хэсгүүд
+BLUE_PALE, MINT, PINK = RGBColor(0xDB, 0xE5, 0xF7), RGBColor(0xCF, 0xEB, 0xD9), RGBColor(0xF9, 0xD3, 0xCC)
+SKILL_COL = [RGBColor(0x2C, 0x6B, 0xCF), RGBColor(0xE0, 0x8A, 0x1E), RGBColor(0x2A, 0x94, 0x60),
+             RGBColor(0xC2, 0x3B, 0x33), RGBColor(0x7E, 0x57, 0xC2)]
+
+
+def hand(shapes, x, y, w, h, s, size, color=PEN, rot=-2, align=PP_ALIGN.LEFT):
+    # Canva-ийн Caveat-д ө, ү байхгүй: гар бичмэл бичвэрт тэдгээрийг хэрэглэхгүй
+    assert not set(s) & set("өүӨҮ"), s
+    return text(shapes, x, y, w, h, s, size, color, font=HAND, rot=rot, align=align)
+
+
+def new_slide(kicker, title):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    shape(s.shapes, MSO_SHAPE.RECTANGLE, 0, 0, 13.333, 7.5, fill=DESK)
+    text(s.shapes, 0.8, 0.55, 8, 0.3, kicker.upper(), 12, GREY, bold=True)
+    text(s.shapes, 0.8, 0.85, 11.7, 0.8, title, 32, INK, bold=True)
+    return s
+
+
+def paper(shapes, x, y, w, h, rot=0.0, fill=PAPER):
+    shape(shapes, MSO_SHAPE.RECTANGLE, x + 0.08, y + 0.09, w, h, fill=SHADOW, rot=rot)
+    return shape(shapes, MSO_SHAPE.RECTANGLE, x, y, w, h, fill=fill, line=RGBColor(0xE4, 0xDE, 0xD2), width=0.75, rot=rot)
+
+
+def note(shapes, x, y, w, h, s, size=17, rot=-3, fill=STICKY, bold_first=False):
+    paper(shapes, x, y, w, h, rot, fill)
+    box = text(shapes, x + 0.2, y + 0.18, w - 0.4, h - 0.3, s, size, INK, rot=rot)
+    if bold_first:
+        box.text_frame.paragraphs[0].runs[0].font.bold = True
+    return box
+
+
+def block_arrow(shapes, x, y, w, h, rot=0, color=PEN):
+    return shape(shapes, MSO_SHAPE.RIGHT_ARROW, x, y, w, h, fill=color, rot=rot)
+
+
+def mark(shapes, ok, x, y, h=0.42):
+    img = "pen_ok.png" if ok else "pen_no.png"
+    return shapes.add_picture(os.path.join(ICONS, img), Inches(x), Inches(y), height=Inches(h))
+
+
+# ---------------------------------------------------------------- 2. асуудал
+def problem(prs):
+    s = new_slide("Асуудал", "Knowledge tracing гэж юу вэ?")
+    text(s.shapes, 0.8, 1.65, 11.5, 0.5,
+         "Сурагчийн өмнөх хариултуудаас дараагийн бодлогыг зөв бодох магадлалыг таамаглах.", 19, GREY)
+    seq = [("Бутархай", 0), ("Бутархай", 0), ("Бутархай", 1), ("Пропорц", 1), ("Бутархай", 1), ("Пропорц", 0)]
+    x = 0.85
+    for i, (skill, ok) in enumerate(seq):
+        rot = (-3, 2, -1, 3, -2, 1)[i]
+        paper(s.shapes, x, 2.65, 1.45, 1.45, rot)
+        text(s.shapes, x, 2.82, 1.45, 0.3, skill, 13, INK, bold=True, align=PP_ALIGN.CENTER, rot=rot)
+        mark(s.shapes, ok, x + 0.48, 3.25, 0.55)
+        text(s.shapes, x, 4.25, 1.45, 0.3, f"t = {i + 1}", 12, GREY, align=PP_ALIGN.CENTER)
+        x += 1.66
+    note(s.shapes, x + 0.05, 2.6, 1.6, 1.55, "Тэгшитгэл", 13, rot=4, bold_first=True)
+    hand(s.shapes, x + 0.15, 2.95, 1.4, 1.0, "?", 66, RED, rot=4, align=PP_ALIGN.CENTER)
+    hand(s.shapes, x - 0.05, 4.3, 2.4, 0.5, "магадлал = ?", 26, RED, rot=-3)
+    rule(s.shapes, 0.9, 4.75, x - 0.25, 4.75, PEN, 1.5)
+    hand(s.shapes, 3.2, 4.78, 5.4, 0.5, "сурагчийн хариултууд (оролт)", 24, PEN, rot=-1)
+
+    note(s.shapes, 0.85, 5.55, 3.7, 1.45, "Хэт хялбар ч биш, хэт хэцүү ч биш бодлого санал болгох", 18, rot=-2, fill=PAPER)
+    note(s.shapes, 4.85, 5.5, 3.7, 1.45, "Шалгалтгүйгээр сэдвийг эзэмшсэн эсэхийг мэдэх", 18, rot=1.5, fill=PAPER)
+    note(s.shapes, 8.85, 5.45, 3.7, 1.5, "pimath.mn: сурагчийн оролдлогыг яг ийм хэлбэрээр хадгалдаг", 18, rot=-1.5, fill=MINT)
+
+
+# ---------------------------------------------------------------- 3. загвар
+def model(prs):
+    s = new_slide("Загвар", "DKT дотроо юу хийдэг вэ?")
+    xs = [1.4, 4.4, 7.4]
+    for i, x in enumerate(xs):
+        # оролт
+        paper(s.shapes, x - 0.15, 5.55, 1.9, 0.75, (-2, 1, -1)[i])
+        text(s.shapes, x - 0.15, 5.75, 1.9, 0.35, f"(q{'₁₂₃'[i]}, a{'₁₂₃'[i]})", 18, INK, align=PP_ALIGN.CENTER)
+        block_arrow(s.shapes, x + 0.6, 5.08, 0.42, 0.22, rot=-90)
+        # LSTM
+        shape(s.shapes, MSO_SHAPE.ROUNDED_RECTANGLE, x, 3.95, 1.6, 0.85, fill=BLUE_PALE, line=PEN, width=2)
+        hand(s.shapes, x, 4.0, 1.6, 0.7, "LSTM", 34, PEN, rot=0, align=PP_ALIGN.CENTER)
+        if i < 2:
+            block_arrow(s.shapes, x + 1.78, 4.27, 1.05, 0.24)
+            text(s.shapes, x + 2.05, 3.85, 0.6, 0.3, f"h{'₁₂'[i]}", 16, PEN)
+        block_arrow(s.shapes, x + 0.6, 3.42, 0.42, 0.22, rot=-90)
+        # гаралт: бодлого бүрийн магадлал
+        hs = [(.55, .8, .35, .65, .45), (.45, .85, .3, .75, .55), (.6, .9, .25, .8, .4)][i]
+        hi = (1, 3, 0)[i]
+        for k, v in enumerate(hs):
+            bx = x + 0.05 + k * 0.31
+            shape(s.shapes, MSO_SHAPE.RECTANGLE, bx, 3.1 - v * 1.05, 0.24, v * 1.05,
+                  fill=STICKY if k == hi else PAPER, line=RED if k == hi else INK, width=2 if k == hi else 1)
+        hand(s.shapes, x - 0.2, 1.55, 2.0, 0.45, f"q{'₂₃₄'[i]} ?", 24, RED, rot=-3, align=PP_ALIGN.CENTER)
+    hand(s.shapes, 0.55, 4.12, 0.8, 0.5, "h₀", 24, PEN, rot=0)
+    block_arrow(s.shapes, 9.18, 4.27, 0.7, 0.24)
+    text(s.shapes, 10.0, 4.1, 0.6, 0.5, "…", 28, INK, bold=True)
+
+    note(s.shapes, 10.45, 1.6, 2.35, 1.9, "Оролт\n(бодлого, зөв/буруу) хосыг нэг one-hot вектор болгоно", 14, rot=3, bold_first=True)
+    note(s.shapes, 10.45, 3.95, 2.35, 2.3, "Гаралт\nбодлого бүрийг зөв бодох магадлал; зөвхөн дараагийн бодлогынх нь алдагдалд орно", 14,
+         rot=-2, fill=PINK, bold_first=True)
+
+
+# ---------------------------------------------------------------- 4. өгөгдлийн олдвор
+def data_finding(prs):
+    s = new_slide("Олдвор", "Зохиогчдын файл дараалалгүй")
+    chrono = [0, 0, 1, 0, 1, 1, 2, 0, 2, 2, 3, 1, 3, 3, 2, 4, 4, 3, 4, 0, 4, 1]
+    rows = [("A · зохиогчдын файл", sorted(chrono), 2.15), ("B · жинхэнэ дараалал (order_id)", chrono, 3.45)]
+    for label, seq, y in rows:
+        text(s.shapes, 0.85, y - 0.42, 7, 0.3, label, 15, INK, bold=True)
+        for i, k in enumerate(seq):
+            shape(s.shapes, MSO_SHAPE.RECTANGLE, 0.85 + i * 0.52, y, 0.44, 0.44, fill=SKILL_COL[k], rot=(i * 7 % 5 - 2) * 0.8)
+    hand(s.shapes, 6.9, 1.62, 5, 0.5, "чадвараар эрэмбэлсэн!", 28, RED, rot=-4)
+    text(s.shapes, 0.85, 4.05, 11, 0.3, "Нэг сурагчийн хариултууд. Нэг өнгө = нэг чадвар (дүрслэл).", 13, GREY)
+
+    note(s.shapes, 0.85, 4.75, 3.6, 2.15, "100%\nсурагчийн хариулт чадварын дугаараар эрэмбэлэгдсэн (A)", 15, rot=-2.5)
+    note(s.shapes, 4.85, 4.7, 3.6, 2.15, "14.5%\nжинхэнэ дараалалд (B) ийм сурагч", 15, rot=1.5, fill=MINT)
+    note(s.shapes, 8.85, 4.75, 3.6, 2.15, "4 217\nсурагч байна, өгүүлэлд 15 931 гэж бичсэн", 15, rot=-1, fill=PINK)
+
+
+def big_first_line(slide, size=40):
+    # наалт цаасны эхний мөрийг том тоо болгоно
+    for sh in slide.shapes:
+        if sh.has_text_frame and sh.text_frame.text[:1].isdigit() and "\n" in sh.text_frame.text:
+            r = sh.text_frame.paragraphs[0].runs[0]
+            r.font.size, r.font.bold = Pt(size), True
+
+
+# ---------------------------------------------------------------- 5. туршилтууд
+EXPERIMENTS = [("E1", "Давталт", "Зохиогчдын файл дээр 0.86 гарах уу?"),
+               ("E2", "Цэвэр өгөгдөл", "Давхардалгүй, цаг хугацааны дараалалтай"),
+               ("E3", "Эрэмбийн нөлөө", "Ижил хариултыг чадвараар эрэмбэлбэл?"),
+               ("E4", "DKT+", "Тогтворгүй таамаглалыг засах регуляризац"),
+               ("E5", "5-fold CV", "Өгүүллийн үнэлгээний арга"),
+               ("E6", "Өгөгдлийн хэмжээ", "Хэдэн хариултаас DKT давуу болох вэ?"),
+               ("E7", "Тайлбар", "Нэг сурагчийн мэдлэгийн явц")]
+
+
+def experiments(prs):
+    s = new_slide("Хийсэн ажил", "Долоон туршилт")
+    paper(s.shapes, 0.85, 1.75, 7.4, 5.3, -1)
+    y = 2.05
+    for code, name, q in EXPERIMENTS:
+        text(s.shapes, 1.2, y, 0.6, 0.35, code, 15, RED, bold=True)
+        text(s.shapes, 1.85, y, 2.4, 0.35, name, 15, INK, bold=True)
+        text(s.shapes, 4.15, y + 0.02, 3.6, 0.35, q, 12.5, GREY)
+        rule(s.shapes, 1.15, y + 0.56, 7.9, y + 0.56, RULE, 0.75)
+        y += 0.7
+    note(s.shapes, 8.75, 1.8, 3.75, 2.25, "DKT-г PyTorch-оор эхнээс нь бичсэн\nLSTM · RNN · DKT+", 18, rot=2.5, bold_first=True)
+    note(s.shapes, 8.75, 4.45, 3.75, 2.45, "4 суурь загвартай харьцуулсан\nMarginal · сүүлийн хариулт · BKT · PFA", 16,
+         rot=-2, fill=MINT, bold_first=True)
+
+
+# ---------------------------------------------------------------- төгсгөл
+def closing(prs):
+    s = prs.slides.add_slide(prs.slide_layouts[6])
+    shape(s.shapes, MSO_SHAPE.RECTANGLE, 0, 0, 13.333, 7.5, fill=DESK)
+    text(s.shapes, 0.8, 2.55, 11.7, 1.0, "Асуулт байна уу?", 54, INK, bold=True, align=PP_ALIGN.CENTER)
+    hand(s.shapes, 4.4, 3.75, 4.5, 0.7, "Анхаарал тавьсанд баярлалаа", 32, PEN, rot=-2, align=PP_ALIGN.CENTER)
+    note(s.shapes, 3.3, 5.05, 6.7, 1.35,
+         "Код: CS308_BD2_DKT_B231910012.ipynb\nDemo: CS308_BD2_demo_B231910012.ipynb\ngithub.com/mrbuus/Machine-Learning", 14, rot=-1.5,
+         fill=PAPER)
+
+
+# ---------------------------------------------------------------- үр дүнгийн слайдууд (results.json-оос)
+import json
+import math
+import sys
+
+RES_PATH = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "results.json")
+R = json.load(open(RES_PATH, encoding="utf-8")) if os.path.exists(RES_PATH) else None
+ORANGE, LGREY = RGBColor(0xE0, 0x8A, 0x1E), RGBColor(0xA9, 0xAD, 0xB4)
+MODELS = ["Marginal", "Сүүлийн хариулт", "PFA", "BKT", "DKT-LSTM"]
+LABEL = {"Сүүлийн хариулт": "Сүүлийн\nхариулт", "DKT-LSTM": "DKT"}
+
+
+def bars(shapes, x, y, w, h, cats, series, y0=0.5, y1=0.9, step=0.1):
+    """series: [(нэр, өнгө, [утга...])]. Тэнхлэг, туслах шугам, багана, утгын шошго зурна."""
+    Y = lambda v: y + h - h * (v - y0) / (y1 - y0)
+    v = y0
+    while v <= y1 + 1e-9:
+        rule(shapes, x, Y(v), x + w, Y(v), RGBColor(0xD9, 0xD3, 0xC7), 0.75)
+        text(shapes, x - 0.55, Y(v) - 0.12, 0.45, 0.25, f"{v:.1f}", 11, GREY, align=PP_ALIGN.RIGHT)
+        v += step
+    gw = w / len(cats)
+    bw = min(0.62, (gw - 0.3) / len(series))
+    for i, c in enumerate(cats):
+        x0 = x + i * gw + (gw - bw * len(series)) / 2
+        for k, (_, col, vals) in enumerate(series):
+            val = vals[i]
+            if val is None:
+                continue
+            shape(shapes, MSO_SHAPE.RECTANGLE, x0 + k * bw + 0.03, Y(val), bw - 0.06, Y(y0) - Y(val), fill=col)
+            if k == 0:   # олон цуваатай үед зөвхөн эхнийх нь шошготой: бусад нь давхацна
+                text(shapes, x0 + k * bw - 0.2, Y(val) - 0.3, bw + 0.4, 0.25, f"{val:.3f}", 12.5,
+                     INK, bold=True, align=PP_ALIGN.CENTER)
+        text(shapes, x + i * gw, y + h + 0.1, gw, 0.5, LABEL.get(c, c), 13, INK, align=PP_ALIGN.CENTER)
+    rule(shapes, x, Y(y0), x + w, Y(y0), INK, 1.25)
+    return Y
+
+
+def legend(shapes, x, y, items):
+    for name, col in items:
+        shape(shapes, MSO_SHAPE.RECTANGLE, x, y + 0.05, 0.22, 0.22, fill=col)
+        text(shapes, x + 0.3, y, 3.2, 0.3, name, 12.5, INK)
+        x += 0.55 + len(name) * 0.105
+
+
+def result_e1(prs):
+    s = new_slide("Туршилт 1 · Давталт", "Зохиогчдын файл дээр давтахад")
+    paper(s.shapes, 0.85, 1.75, 7.6, 5.3, -0.8)
+    A = R["A"]
+    Y = bars(s.shapes, 1.65, 2.2, 6.5, 3.9, MODELS, [("", LGREY, [A[m] for m in MODELS])])
+    gw = 6.5 / len(MODELS)
+    for m, pv in R["paper"].items():
+        i = MODELS.index(m)
+        rule(s.shapes, 1.65 + i * gw + 0.12, Y(pv), 1.65 + (i + 1) * gw - 0.12, Y(pv), RED, 2.5)
+        hand(s.shapes, 1.65 + (i + 1) * gw - 0.2, Y(pv) - 0.3, 0.8, 0.4, f"{pv:.2f}", 22, RED, rot=-3)
+    text(s.shapes, 1.25, 6.62, 7, 0.3, "Саарал = миний test AUC · улаан зураас = өгүүлэлд мэдээлсэн", 11.5, GREY)
+    note(s.shapes, 8.95, 1.8, 3.6, 2.3, f"DKT {A['DKT-LSTM']:.3f}\nөгүүлэлд 0.86. Давталт амжилттай.", 18, rot=2.5, bold_first=True)
+    note(s.shapes, 8.95, 4.45, 3.6, 2.45,
+         f"BKT {A['BKT']:.3f}\nөгүүлэлд 0.67. Энгийн «сүүлийн хариултаа давтах» дүрэм ч {A['Сүүлийн хариулт']:.3f}",
+         16, rot=-2, fill=PINK, bold_first=True)
+
+
+def result_e23(prs):
+    s = new_slide("Туршилт 2–3 · Цэвэр өгөгдөл ба эрэмбэ", "Жинхэнэ дарааллаар сургахад")
+    paper(s.shapes, 0.85, 1.75, 8.2, 5.3, 0.6)
+    B, S_, A = R["B"], R["B_sorted"], R["A"]
+    bars(s.shapes, 1.65, 2.45, 7.1, 3.65, MODELS, [("B", PEN, [B[m] for m in MODELS]),
+                                                  ("S", ORANGE, [S_[m] for m in MODELS]),
+                                                  ("A", LGREY, [A[m] for m in MODELS])])
+    legend(s.shapes, 1.3, 1.98, [("B: цаг хугацааны", PEN), ("B: чадвараар эрэмбэлсэн", ORANGE), ("A: зохиогчдын файл", LGREY)])
+    best = max(("BKT", "PFA"), key=lambda k: B[k])
+    d = lambda k: S_[k] - B[k]
+    sg = lambda v: "±0.000" if abs(v) < 5e-4 else f"{v:+.3f}"
+    note(s.shapes, 9.5, 1.8, 3.1, 2.45, f"DKT {B['DKT-LSTM']:.3f}\nжинхэнэ дараалалд; {best} {B[best]:.3f}", 18, rot=2.5,
+         bold_first=True, fill=BLUE_PALE)
+    note(s.shapes, 9.5, 4.6, 3.1, 2.3, f"Эрэмбэлэхэд\nDKT {sg(d('DKT-LSTM'))}, BKT {sg(d('BKT'))}, PFA {sg(d('PFA'))}", 16,
+         rot=-2, bold_first=True)
+
+
+def result_plus(prs):
+    s = new_slide("Туршилт 4 · Сайжруулалт", "DKT+: таамаглалыг тогтворжуулах")
+    text(s.shapes, 0.8, 1.65, 11.7, 0.6, "DKT алхам бүрт ганцхан гаралт дээр сурдаг тул бусад таамаглал нь хэлбэлздэг. "
+         "DKT+ хоёр гишүүн нэмнэ: саяхны хариултыг сэргээх, алхам хооронд жигд байх.", 16, GREY)
+    P = R["plus"]
+    specs = [("test AUC", "AUC", "их = сайн", 3), ("долгионтолт w1", "Долгионтолт", "бага = сайн", 4), ("нийцэл", "Нийцэл", "их = сайн", 3)]
+    for j, (key, name, hint, dp) in enumerate(specs):
+        x = 0.9 + j * 4.15
+        paper(s.shapes, x, 2.55, 3.75, 4.35, (-1.5, 1, -0.8)[j])
+        text(s.shapes, x, 2.75, 3.75, 0.4, name, 20, INK, bold=True, align=PP_ALIGN.CENTER)
+        text(s.shapes, x, 3.17, 3.75, 0.3, hint, 12, GREY, align=PP_ALIGN.CENTER)
+        a, b = P["DKT"][key], P["DKT+"][key]
+        top = max(a, b) * 1.1
+        for k, (lab, v, col) in enumerate([("DKT", a, LGREY), ("DKT+", b, RGBColor(0x2A, 0x94, 0x60))]):
+            bh = 2.2 * v / top
+            bx = x + 0.75 + k * 1.3
+            shape(s.shapes, MSO_SHAPE.RECTANGLE, bx, 6.2 - bh, 0.95, bh, fill=col)
+            text(s.shapes, bx - 0.2, 6.2 - bh - 0.32, 1.35, 0.3, f"{v:.{dp}f}", 13, INK, bold=True, align=PP_ALIGN.CENTER)
+            text(s.shapes, bx - 0.2, 6.3, 1.35, 0.3, lab, 13, INK, align=PP_ALIGN.CENTER)
+        rule(s.shapes, x + 0.5, 6.2, x + 3.25, 6.2, INK, 1.25)
+
+
+def result_size(prs):
+    s = new_slide("Туршилт 6 · Өгөгдлийн хэмжээ", "DKT-д хэр их өгөгдөл хэрэгтэй вэ?")
+    paper(s.shapes, 0.85, 1.75, 8.3, 5.3, -0.6)
+    C = R["curve"]
+    xs = [c["хариулт"] for c in C]
+    series = [("Marginal", LGREY), ("Сүүлийн хариулт", RGBColor(0x7E, 0x57, 0xC2)), ("BKT", ORANGE),
+              ("PFA", RGBColor(0x2A, 0x94, 0x60)), ("DKT-LSTM", RED)]
+    vals = [c[n] for c in C for n, _ in series]
+    y0, y1 = math.floor(min(vals) * 20) / 20, math.ceil(max(vals) * 20) / 20
+    X0, Yt, W, H = 1.75, 2.15, 5.6, 4.0
+    X = lambda v: X0 + W * (math.log10(v) - math.log10(xs[0])) / (math.log10(xs[-1]) - math.log10(xs[0]))
+    Y = lambda v: Yt + H - H * (v - y0) / (y1 - y0)
+    v = y0
+    while v <= y1 + 1e-9:
+        rule(s.shapes, X0, Y(v), X0 + W, Y(v), RGBColor(0xD9, 0xD3, 0xC7), 0.75)
+        text(s.shapes, X0 - 0.6, Y(v) - 0.12, 0.5, 0.25, f"{v:.2f}", 11, GREY, align=PP_ALIGN.RIGHT)
+        v += 0.05
+    for xv in xs:
+        text(s.shapes, X(xv) - 0.4, Yt + H + 0.08, 0.8, 0.25, f"{xv / 1000:.0f}K", 11, GREY, align=PP_ALIGN.CENTER)
+    text(s.shapes, X0, Yt + H + 0.38, W, 0.3, "сургалтын хариултын тоо (log)", 12, GREY, align=PP_ALIGN.CENTER)
+    ends = []
+    for name, col in series:
+        ys = [c[name] for c in C]
+        bold = name == "DKT-LSTM"
+        for a, b, ya, yb in zip(xs, xs[1:], ys, ys[1:]):
+            rule(s.shapes, X(a), Y(ya), X(b), Y(yb), col, 4 if bold else 2.25)
+        for xv, yv in zip(xs, ys):
+            r = 0.09 if bold else 0.07
+            shape(s.shapes, MSO_SHAPE.OVAL, X(xv) - r, Y(yv) - r, 2 * r, 2 * r, fill=PAPER, line=col, width=2)
+        ends.append([Y(ys[-1]), name, col, bold])
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + 0.3)
+    for yy, name, col, bold in ends:
+        text(s.shapes, X0 + W + 0.15, yy - 0.14, 1.6, 0.3, "DKT" if bold else name, 13 if bold else 11.5, col, bold=bold)
+    cross = next((c for c in C if c["DKT-LSTM"] >= max(c["BKT"], c["PFA"])), None)
+    msg = (f"{cross['хариулт'] / 1000:.0f} мянган хариултаас\nDKT нь BKT, PFA-г давсан" if cross
+           else "Энэ өгөгдөлд DKT\nBKT, PFA-г давсангүй")
+    note(s.shapes, 9.6, 1.8, 3.0, 2.45, msg, 18, rot=2.5, bold_first=True)
+    note(s.shapes, 9.6, 4.6, 3.0, 2.3, "pimath.mn\nэхлээд BKT/PFA, өгөгдөл хуримтлагдсаны дараа DKT", 17, rot=-2,
+         fill=MINT, bold_first=True)
+
+
+def demo_slide(prs, img=os.path.join(HERE, "demo_shot.png")):
+    s = new_slide("Амьд demo", "Загвараа яг одоо ажиллуулъя")
+    paper(s.shapes, 0.85, 1.7, 8.4, 5.35, -0.8)
+    if os.path.exists(img):
+        s.shapes.add_picture(img, Inches(1.05), Inches(1.9), width=Inches(8.0))
+    else:
+        text(s.shapes, 1.2, 4.0, 7.7, 0.5, "[demo notebook-ийн зураг]", 18, GREY, align=PP_ALIGN.CENTER)
+    note(s.shapes, 9.7, 1.8, 2.9, 2.3, "CS308_BD2_demo\nсургасан загварыг ачаалж, зохиомол сурагчийн хариултаар таамаглана", 16,
+         rot=2.5, bold_first=True)
+    note(s.shapes, 9.7, 4.45, 2.9, 2.45, "Туршиж үзэх\nжагсаалтад чадвар, 1/0 нэмээд нүдийг дахин ажиллуулна", 16, rot=-2,
+         fill=MINT, bold_first=True)
+
+
+def conclusion(prs, items):
+    s = new_slide("Дүгнэлт", "Юу сурсан бэ?")
+    paper(s.shapes, 0.85, 1.75, 11.6, 5.3, -0.5)
+    y = 2.15
+    for item in items:
+        mark(s.shapes, True, 1.2, y - 0.02, 0.42)
+        text(s.shapes, 1.85, y, 10.3, 1.0, item, 17, INK)
+        y += 1.2
+
+
 cover(prs)
+problem(prs)
+model(prs)
+data_finding(prs)
+big_first_line(prs.slides[-1])
+experiments(prs)
+if R:
+    result_e1(prs)
+    result_e23(prs)
+    result_plus(prs)
+    result_size(prs)
+    demo_slide(prs)
+    CONCL = os.path.join(HERE, "conclusion.json")
+    conclusion(prs, json.load(open(CONCL, encoding="utf-8")) if os.path.exists(CONCL) else ["[дүгнэлт]"])
+closing(prs)
 out = os.path.join(HERE, "DKT_presentation.pptx")
 prs.save(out)
 print(out, f"{os.path.getsize(out) / 1024:.0f} KB")
