@@ -496,7 +496,7 @@ def save(out, model, opt, steps, updates, elapsed, ema):
 
 def eval_stage(args):
     """Greedy (argmax) toglolt neg uye deer, hamgiin ihdee 3 oroldlogoor. Tug avsan esekh, hed dehi oroldlogo, hamgiin hol x"""
-    weights, stage, seed, gif = args
+    weights, stage, seed, gif, noops = args
     torch.set_num_threads(1)
     model = MarioNet()
     if weights.endswith(".dat"):
@@ -505,6 +505,7 @@ def eval_stage(args):
         model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
     model.eval()
     env = MarioEnv(lambda: stage, tps=400, seed=seed, record=bool(gif))
+    env.noops = noops  # togtmol noop: oroldlogo bur adilhan (greedy) tul neg amiar shalgasantai adil
     obs, state, life, best, steps, flag_life = env.reset(), MarioNet.zero_state(), 1, 0, 0, 0
     with torch.no_grad():
         while steps < 6000:
@@ -525,8 +526,9 @@ def eval_stage(args):
     return dict(stage=stage, flag=flag_life > 0, flag_life=flag_life, max_x=best, steps=steps)
 
 
-def evaluate(weights, stages=STAGES, procs=4, seed=0, gifs=None):
+def evaluate(weights, stages=STAGES, procs=4, seed=0, gifs=None, noops=None):
+    """noops: uye bureer togtmol noop-iin jagsaalt (None bol sanamsargui 0..30)"""
     gifs = gifs or {}
-    jobs = [(weights, s, seed + i, gifs.get(s)) for i, s in enumerate(stages)]
+    jobs = [(weights, s, seed + i, gifs.get(s), noops[i] if noops else None) for i, s in enumerate(stages)]
     with mp.get_context("spawn").Pool(procs) as pool:
         return pool.map(eval_stage, jobs)
