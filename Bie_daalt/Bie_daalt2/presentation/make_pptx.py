@@ -16,6 +16,7 @@ from pptx.util import Inches, Pt
 INK, GREY, BLUE = RGBColor(0x14, 0x18, 0x26), RGBColor(0x6B, 0x72, 0x80), RGBColor(0x1F, 0x4F, 0xD8)
 GREEN, RED, LINE = RGBColor(0x1E, 0x9E, 0x62), RGBColor(0xD9, 0x3A, 0x3A), RGBColor(0xD5, 0xD9, 0xE0)
 FONT = "Montserrat"
+ICONS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons")   # Material Symbols (Apache 2.0)
 
 prs = Presentation()
 prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
@@ -66,27 +67,13 @@ def cover(prs):
     text(s, 0.8, 2.0, 11.6, 1.0, "Deep Knowledge Tracing", 58, INK, bold=True)
     text(s, 0.8, 3.12, 10.5, 0.9, "Сурагч дараагийн бодлогоо зөв бодох уу? LSTM-ээр таамаглах нь", 22, GREY)
 
-    # Нэг сурагчийн хариултууд: зөв, буруу, ... дараагийнх нь?
-    x, y, a = 0.8, 4.45, 0.66
+    # Нэг сурагчийн хариултууд: зөв, буруу, ... дараагийнх нь? (Material Symbols icon)
+    x, y, a = 0.8, 4.45, 0.62
     for i, ok in enumerate([1, 0, 1, 1, 0, 1]):
-        rect(s, x, y, a, a, line=INK, width=1.75)
-        if ok:
-            stroke(s, x + 0.17, y + 0.35, x + 0.29, y + 0.47, GREEN, 3.5)
-            stroke(s, x + 0.29, y + 0.47, x + 0.50, y + 0.20, GREEN, 3.5)
-        else:
-            stroke(s, x + 0.20, y + 0.20, x + 0.46, y + 0.46, RED, 3.5)
-            stroke(s, x + 0.46, y + 0.20, x + 0.20, y + 0.46, RED, 3.5)
-        x += a + (0.17 if i == 2 else 0.14)                  # гараар байрлуулсан мэт бага зэрэг жигд бус
-    q = rect(s, x, y, a, a, fill=BLUE)
-    tf = q.text_frame
-    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    p = tf.paragraphs[0]
-    p.alignment = PP_ALIGN.CENTER
-    r = p.add_run()
-    r.text = "?"
-    r.font.name, r.font.size, r.font.bold = FONT, Pt(26), True
-    r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    text(s, x + a + 0.25, y + 0.19, 4, 0.3, "дараагийн хариулт", 14, GREY)
+        s.shapes.add_picture(os.path.join(ICONS, "ok.png" if ok else "no.png"), Inches(x), Inches(y), Inches(a), Inches(a))
+        x += a + (0.2 if i == 2 else 0.16)                   # гараар байрлуулсан мэт бага зэрэг жигд бус
+    s.shapes.add_picture(os.path.join(ICONS, "next.png"), Inches(x + 0.06), Inches(y), Inches(a), Inches(a))
+    text(s, x + a + 0.32, y + 0.17, 4, 0.3, "дараагийн хариулт", 14, GREY)
 
     stroke(s, 0.8, 6.42, 12.53, 6.42, LINE, 1.0)
     text(s, 0.8, 6.6, 6, 0.3, "Б. Өсөхбаяр · B231910012", 14, INK)
