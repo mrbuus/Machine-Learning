@@ -245,11 +245,11 @@ def vtrace(behav_logp, target_logp, rewards, discounts, values, bootstrap):
 
 
 class Demos:
-    """Behavior cloning: demonstration (ehleliin noop, uildliin daraalal)-uudiig orchnoor dahin toglulj (obs, uildel)
+    """Behavior cloning: demonstration (ehleliin noop, uildliin daraalal, skip: ehnii hed alhmiig zaahgui)-uudiig orchnoor dahin toglulj (obs, uildel)
     bolgono. loss(): demo bureer daraagiin T alhmiig (toirch) avch cross-entropy bodno. LSTM/GRU tolov demo bureer
     chunk hoorond urgeljilne (truncated BPTT), demo duusahad 0 bolno"""
 
-    def __init__(self, stage, demos, T, device):
+    def __init__(self, stage, demos, T, device, G=64):
         self.T, self.O, self.A = T, [], []
         for d in demos:
             env = MarioEnv(lambda: stage, tps=400)
@@ -260,26 +260,38 @@ class Demos:
                 obs.append(o)
             assert done and info["flag"], f"demo (noop {d['noops']}) tug avsangui"
             self.O.append(torch.from_numpy(np.stack(obs[:-1])).to(device))
-            self.A.append(torch.tensor(d["seq"], device=device))
-        self.pos = [0] * len(demos)
+            lab = torch.tensor(d["seq"], device=device)
+            lab[:d.get("skip", 0)] = -100  # sanamsargui (sampling) toglosn ehnii hesgiin uildliig zaahgui
+            self.A.append(lab)
+        self.pos, self.k, self.G = [0] * len(demos), 0, G
         self.state = MarioNet.zero_state(len(demos), device)
 
     def loss(self, model):
-        ar = torch.arange(self.T, device=self.A[0].device)
-        idx = [(p + ar) % len(a) for p, a in zip(self.pos, self.A)]
-        self.pos = [int(i[-1] + 1) % len(a) for i, a in zip(idx, self.A)]
-        obs = torch.stack([o[i] for o, i in zip(self.O, idx)])  # (D, T, 4, 80, 80)
-        act = torch.stack([a[i] for a, i in zip(self.A, idx)])
-        last = torch.stack([i == len(a) - 1 for a, i in zip(self.A, idx)]).float()
+        D = len(self.A)
+        sel = [(self.k + j) % D for j in range(min(self.G, D))]  # alham bured G demo (eeljleed), GPU sanah oid bagtaana
+        self.k = (self.k + self.G) % D
+        A = [self.A[j] for j in sel]
+        ar = torch.arange(self.T, device=A[0].device)
+        idx = [(self.pos[j] + ar) % len(a) for j, a in zip(sel, A)]
+        for j, i, a in zip(sel, idx, A):
+            self.pos[j] = int(i[-1] + 1) % len(a)
+        obs = torch.stack([self.O[j][i] for j, i in zip(sel, idx)])  # (G, T, 4, 80, 80)
+        act = torch.stack([a[i] for a, i in zip(A, idx)])
+        last = torch.stack([i == len(a) - 1 for a, i in zip(A, idx)]).float()
         feat = model.features(obs.flatten(0, 1)).view(len(idx), self.T, -1)
-        state, logits = self.state, []
+        state, logits = tuple(s[sel] for s in self.state), []
         for t in range(self.T):
             lg, _, state = model.core(feat[:, t], state)
             logits.append(lg)
             state = tuple(s * (1 - last[:, t])[:, None] for s in state)
-        self.state = tuple(s.detach() for s in state)
+        for full, s in zip(self.state, state):
+            full[sel] = s.detach()
         lg = torch.stack(logits, 1).flatten(0, 1)
-        return F.cross_entropy(lg, act.flatten()), (lg.argmax(1) == act.flatten()).float().mean().item()
+        act = act.flatten()
+        ok = act >= 0
+        if not ok.any():  # bugd zaahgui heseg bol loss 0
+            return lg.sum() * 0, 1.0
+        return F.cross_entropy(lg, act, ignore_index=-100), (lg.argmax(1) == act)[ok].float().mean().item()
 
 
 def learn_step(model, opt, batch, device, gamma=0.99, ent_coef=0.01, v_coef=0.5, kl_coef=0.0, pg_coef=1.0, warmup=False,
