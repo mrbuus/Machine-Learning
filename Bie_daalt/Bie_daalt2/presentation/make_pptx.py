@@ -235,6 +235,41 @@ def model(prs):
          rot=-2, fill=PINK, bold_first=True)
 
 
+# ---------------------------------------------------------------- өгөгдлийн эх сурвалж
+def data_source(prs):
+    s = new_slide("Өгөгдөл", "ASSISTments 2009–2010 · skill builder")
+    text(s.shapes, 0.8, 1.6, 11.7, 0.5, "АНУ-ын Worcester Polytechnic Institute-ийн онлайн математикийн систем. "
+         "Дунд сургуулийн сурагчид нэг чадварын бодлогыг эзэмших хүртлээ дараалан боддог.", 15, GREY)
+    # хэвлэсэн хүснэгт: түүхий өгөгдлийн жишээ мөрүүд
+    paper(s.shapes, 0.85, 2.45, 7.7, 3.35, -0.8)
+    cols = [("order_id", 1.25), ("user_id", 1.0), ("skill_name", 2.0), ("correct", 0.95), ("attempts", 1.0), ("hints", 0.8)]
+    rows = [("35450204", "70363", "Box and Whisker", "0", "2", "0"),
+            ("35450295", "70363", "Box and Whisker", "1", "1", "0"),
+            ("35450311", "70363", "Box and Whisker", "0", "14", "3"),
+            ("35450555", "70363", "Box and Whisker", "1", "1", "0")]
+    y = 2.7
+    x = 1.1
+    for name, w in cols:
+        text(s.shapes, x, y, w, 0.3, name, 12, INK, font=MONO, bold=True)
+        x += w
+    rule(s.shapes, 1.1, y + 0.38, 8.2, y + 0.38, INK, 1)
+    for r in rows:
+        y += 0.5
+        x = 1.1
+        for (name, w), v in zip(cols, r):
+            text(s.shapes, x, y, w, 0.3, v, 12, RED if name == "correct" else INK, font=MONO)
+            x += w
+    hand(s.shapes, 4.4, 5.2, 4.0, 0.45, "correct = таамаглах зорилт", 20, RED, rot=-2)
+    text(s.shapes, 1.1, 5.25, 4.2, 0.3, "Нэг мөр = нэг бодлогын хариулт", 12, GREY)
+
+    note(s.shapes, 9.0, 2.4, 3.55, 1.65, "A · зохиогчдын файл\nGitHub: chrispiech/DeepKnowledgeTracing\n4 217 сурагч · 525 534 хариулт", 13,
+         rot=2, bold_first=True)
+    note(s.shapes, 9.0, 4.35, 3.55, 1.65, "B · түүхий өгөгдөл\nskill_builder_data_corrected.csv\n401 756 мөр · 30 багана", 13,
+         rot=-2, fill=MINT, bold_first=True)
+    note(s.shapes, 0.85, 6.15, 11.7, 0.95, "B-г цэвэрлэсний дараа: 4 027 сурагч · 282 969 хариулт · 112 чадвар · 75 сургууль · 153 багш",
+         14, rot=-0.5, fill=PAPER)
+
+
 # ---------------------------------------------------------------- 4. өгөгдлийн олдвор
 def data_finding(prs):
     s = new_slide("Олдвор", "Зохиогчдын файл дараалалгүй")
@@ -678,6 +713,7 @@ def conclusion(prs, items):
 cover(prs)
 problem(prs)
 model(prs)
+data_source(prs)
 data_finding(prs)
 big_first_line(prs.slides[-1])
 code_data(prs)

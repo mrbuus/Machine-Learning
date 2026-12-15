@@ -70,7 +70,7 @@ Machine-Learning/
 |---|---|---|
 | Лаб 2–8, 11–16, midterm (16 notebook) | Mac M4 | 30 мин 22 сек |
 | Лаб 10 (BERT, 12 ablation) | Mac M4 · MPS | 65 мин |
-| Бие даалт 2 (DKT, 5-fold CV, learning curve) | Mac M4 · CPU | 29 мин |
+| Бие даалт 2 (DKT, 7 туршилт, 5-fold CV) | Kaggle · CPU | 79 мин |
 | Лаб 9–10 (EfficientNet багш, KD, FitNets) | Colab T4 | 51 мин |
 | **Нийт** | | **≈ 2 цаг 55 мин** |
 
@@ -98,7 +98,7 @@ Kaggle дээрх урт сургалтууд (run бүрийн хугацааг
 | **Lab 11–12** | Энгийн LSTM/Transformer өчигдрийн утгыг ашиглаж сурдаггүй байсан. Өөрчлөлтийг (Δ) таамагладаг residual загвар болгоход алдаа 100+ дахин буурч, багшийн хуваалт дээр residual Transformer R² 0.912 (багшийн хамгийн сайн −30.8). Persistence хамгийн бага алдаатай хэвээр: өгөгдөл 7 хоногт нэг өөрчлөгддөг. |
 | **Lab 13** | UPFD татагдахгүй (404) тул багшийн GNN-ийг монгол мэдээний үгийн граф дээр хэрэглэсэн. GCN (F1 0.926) GAT-аас (0.891) сайн, BERT 0.967. TF-IDF-ийн өндөр дүн нь үнэн/худал мэдээний сэдэв ялгаатайгаас; 91 мэдээ тул тоо тогтворгүй. |
 | **Lab 14** | Табулар Q-learning CartPole-д 500; дүрсэн оролттой Atari Breakout-д DQN 1.5M алхамаар 88.4 оноо (санамсаргүй 1.7). CartPole DQN-ийн эцсийн загвар тогтворгүй (93.1). Mario: 8-4-ийн замыг Go-Explore хайлтаар олж demo-оор сургаад, DAgger-ийн 2 үеэр агентын алдааг засахад **32 үеийг бүгдийг** давдаг болсон (эхний амиар 28). Бусад үеийг KL багшаар хамгаалсан тул мартаагүй. 8-4-ийг санамсаргүй эхлэлээс нэг амиар давах нь 31-ээс 12 хэвээр. |
-| **Бие даалт 2** | DKT-LSTM AUC 0.851 (өгүүлэл 0.86), 5-fold 0.839 ± 0.014; BKT 0.815 өгүүллээс өндөр (blocking). DKT ~90 мянган хариултаас BKT-ийг давна. |
+| **Бие даалт 2** | Зохиогчдын файл дээр DKT-LSTM AUC 0.850 (өгүүлэл 0.86). Цэвэр, цаг хугацааны дараалалтай өгөгдөл дээр DKT 0.756, PFA 0.727, BKT 0.724; 5-fold 0.748 ± 0.007. DKT ~20 мянган хариултаас BKT/PFA-г давна. DKT+ хэлбэлзлийг 19%-иар бууруулна. |
 
 ### Нэмэлт тайлбар
 
@@ -117,7 +117,7 @@ Kaggle дээрх урт сургалтууд (run бүрийн хугацааг
 | Даалгавар | Файл | Агуулга |
 |---|---|---|
 | **Бие даалт 1** | [Bie_daalt/Bie_daalt1/BD1_DKT_B231910012.tex](Bie_daalt/Bie_daalt1/BD1_DKT_B231910012.tex) | Өгүүллийн хэлбэртэй онолын тайлан ба өгөгдлийн аудит (2 багана, 4 хуудас). PDF: `latexmk -xelatex` |
-| **Бие даалт 2** | [Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb](Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) | DKT-г PyTorch-оор хэрэгжүүлэх, Marginal/BKT/PFA-тай харьцуулах, өгөгдлийн хэмжээний туршилт · DKT-LSTM AUC **0.851** · Mac M4 CPU **29 мин** · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) |
+| **Бие даалт 2** | [Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb](Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) | DKT-г PyTorch-оор хэрэгжүүлэх, Marginal/BKT/PFA-тай харьцуулах, 7 туршилт · DKT-LSTM AUC **0.850** / цэвэр өгөгдөлд **0.756** · Kaggle CPU **79 мин** · Шууд demo: [CS308_BD2_demo_B231910012.ipynb](Bie_daalt/Bie_daalt2/CS308_BD2_demo_B231910012.ipynb) · [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mrbuus/Machine-Learning/blob/main/Bie_daalt/Bie_daalt2/CS308_BD2_DKT_B231910012.ipynb) |
 
 ## Дунд шалгалт (midterm)
 
