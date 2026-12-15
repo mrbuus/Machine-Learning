@@ -102,7 +102,9 @@ def cover(prs):
     shape(gs, MSO_SHAPE.RECTANGLE, X, Y, W, H, fill=PAPER, line=RGBColor(0xE4, 0xDE, 0xD2), width=0.75)
     text(gs, X + 0.45, Y + 0.38, 3.6, 0.25, "МАТЕМАТИК · ЯВЦЫН ШАЛГАЛТ", 10.5, GREY, bold=True)
     text(gs, X + 0.45, Y + 0.78, 0.6, 0.3, "Нэр:", 12, GREY)
-    text(gs, X + 1.0, Y + 0.62, 2.6, 0.45, "Сурагч №17", 24, PEN, font=HAND, rot=-1.5)
+    # нэр зураг болгон: Canva-гийн Caveat-д «ү» байхгүй
+    nm = gs.add_picture(os.path.join(ICONS, "name.png"), Inches(X + 1.0), Inches(Y + 0.66), height=Inches(0.42))
+    nm.rotation = -1.5
     shape(gs, MSO_SHAPE.OVAL, X + 4.05, Y + 0.32, 0.95, 0.7, line=RED, width=2.25, rot=-8)
     text(gs, X + 4.05, Y + 0.38, 0.95, 0.55, "4/6", 26, RED, font=HAND, align=PP_ALIGN.CENTER, rot=-8)
     rule(gs, X + 0.45, Y + 1.25, X + W - 0.45, Y + 1.25, RGBColor(0xC9, 0xC3, 0xB8), 1.0)
