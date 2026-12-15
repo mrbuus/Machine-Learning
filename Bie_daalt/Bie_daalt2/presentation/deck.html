@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DKT — Бие даалт 2</title>
+<style>
+/*__FONTS__*/
+:root{
+  --paper:#fbf9f2; --grid:#cfe0f1; --ink:#22324a; --pencil:#6a7079;
+  --red:#d6453a; --green:#2a9460; --blue:#2c6bcf; --orange:#e08a1e; --hl:#ffe36b;
+  --hand:"Caveat","Shantell Sans",cursive; --body:"Shantell Sans","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#3a3f47;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;
+  background-color:var(--paper);
+  background-image:linear-gradient(90deg,transparent 63px,rgba(214,69,58,.35) 63px,rgba(214,69,58,.35) 65px,transparent 65px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100% 100%,32px 32px,32px 32px;box-shadow:0 10px 40px rgba(0,0,0,.45);overflow:hidden}
+.slide{position:absolute;inset:0;padding:44px 64px 56px 96px;color:var(--ink);font:400 25px/1.42 var(--body);
+  opacity:0;visibility:hidden;transition:opacity .35s ease}
+.slide.on{opacity:1;visibility:visible}
+.slide.on .in{animation:rise .55s both} .slide.on .in2{animation:rise .55s .18s both}
+.slide.on .in3{animation:rise .55s .36s both} .slide.on .in4{animation:rise .55s .54s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on .in,.slide.on .in2,.slide.on .in3,.slide.on .in4{animation:none;transition:none}}
+h1,h2{font-family:var(--hand);font-weight:700;margin:0;line-height:1.02}
+h1{font-size:82px} h2{font-size:60px;margin-bottom:14px}
+.kicker{font-family:var(--hand);font-size:32px;color:var(--red);margin-bottom:2px}
+p{margin:0 0 12px} b{font-weight:700}
+.hl{background:linear-gradient(100deg,rgba(255,227,107,0) 1%,rgba(255,227,107,.95) 3%,rgba(255,227,107,.8) 96%,rgba(255,227,107,0) 99%);padding:0 .22em;border-radius:4px}
+.red{color:var(--red)} .green{color:var(--green)} .blue{color:var(--blue)} .pencil{color:var(--pencil)}
+.hand{font-family:var(--hand);font-weight:700}
+.box{border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:16px 22px;background:rgba(255,255,255,.62)}
+.box.b2{border-radius:15px 225px 15px 255px/255px 15px 225px 15px}
+.sticky{background:#fff0a3;padding:18px 20px 16px;box-shadow:4px 6px 0 rgba(34,50,74,.13);transform:rotate(-2.2deg);position:relative}
+.sticky::before{content:"";position:absolute;left:50%;top:-14px;width:96px;height:26px;margin-left:-48px;background:rgba(255,255,255,.55);border:1px solid rgba(34,50,74,.12);transform:rotate(2deg)}
+.sticky.pink{background:#ffd1cc;transform:rotate(1.8deg)} .sticky.mint{background:#cdeedd;transform:rotate(-1.2deg)}
+.big{font-family:var(--hand);font-weight:700;font-size:76px;line-height:.95}
+.row{display:flex;gap:28px;align-items:flex-start} .col{flex:1;min-width:0}
+ul{margin:0;padding:0;list-style:none} li{position:relative;padding-left:40px;margin-bottom:11px}
+li::before{content:"";position:absolute;left:4px;top:.42em;width:17px;height:17px;border:3px solid var(--ink);border-radius:60% 40% 55% 45%}
+li.ok::before{border-color:var(--green);background:var(--green)} li.no::before{border-color:var(--red)}
+.small{font-size:19px;color:var(--pencil);line-height:1.35}
+svg text{font-family:var(--body);fill:var(--ink)} svg .ht{font-family:var(--hand);font-weight:700}
+#nav{position:absolute;right:26px;bottom:14px;font-family:var(--hand);font-weight:700;font-size:28px;color:var(--pencil);display:flex;gap:10px;align-items:center;z-index:5}
+#nav button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:2px 10px}
+#nav button:hover{color:var(--red)}
+.tag{display:inline-block;font-size:18px;border:2px solid var(--ink);border-radius:12px 4px 10px 5px;padding:1px 9px;margin:0 6px 6px 0;background:#fff}
+/* demo */
+.btn{font:700 34px var(--hand);border:3px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:4px 26px;cursor:pointer;background:#fff;color:var(--ink);margin-right:12px}
+.btn.g{background:#cdeedd;color:#17613d} .btn.r{background:#ffd1cc;color:#a3271e} .btn:active{transform:translateY(2px)}
+#strip{min-height:44px;margin:10px 0 4px} #strip span{display:inline-block;font-size:17px;border-radius:9px;padding:2px 8px;margin:0 5px 5px 0;border:2px solid}
+#strip .c1{border-color:var(--green);background:#e2f5ea;color:#17613d} #strip .c0{border-color:var(--red);background:#fde4e1;color:#a3271e}
+.bar{display:flex;align-items:center;margin-bottom:3px;font-size:19px;cursor:pointer;padding:2px 6px 2px 0;border-radius:10px 4px 9px 5px;border:2.5px solid transparent;background:none;width:100%;font-family:var(--body);color:var(--ink)}
+.bar:hover{background:rgba(255,227,107,.35)}
+.bar .nm{width:266px;text-align:right;padding-right:12px;white-space:nowrap}
+.bar .tr{position:relative;flex:1;height:25px;border:2.5px solid var(--ink);border-radius:8px 3px 9px 4px;background:#fff;overflow:hidden}
+.bar .fl{position:absolute;left:0;top:0;bottom:0;width:0;transition:width .45s cubic-bezier(.3,1.3,.5,1),background .45s}
+.bar .mk{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);opacity:.55}
+.bar .vl{width:58px;padding-left:10px;font-family:var(--hand);font-weight:700;font-size:27px}
+.bar.cur{background:var(--hl);border-color:var(--ink)} .bar.cur .nm{font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide">
+  <div class="kicker in" style="margin-top:54px">F.CSM308 Машин сургалт · Бие даалт 2</div>
+  <h1 class="in">Сурагч дараагийн бодлогоо<br><span class="hl">зөв бодох уу?</span></h1>
+  <p class="in2" style="font-size:31px;margin-top:22px">Deep Knowledge Tracing: хэрэгжүүлэлт ба дахин шалгалт</p>
+  <svg class="in3" width="760" height="120" style="margin-top:18px" id="coverStrip"></svg>
+  <p class="in4 hand" style="font-size:34px;position:absolute;left:96px;bottom:54px">Б. Өсөхбаяр · B231910012</p>
+  <div class="sticky in4" style="position:absolute;right:84px;bottom:60px;width:270px;font-size:21px">
+    <div class="hand" style="font-size:30px">Өгүүлэл</div>Piech нар, <i>Deep Knowledge Tracing</i>, NeurIPS 2015</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Асуудал</div>
+  <h2>Knowledge tracing гэж юу вэ?</h2>
+  <p class="in">Сурагчийн <b>өмнөх хариултуудаас</b> дараагийн бодлогыг зөв бодох магадлалыг таамаглана.</p>
+  <svg class="in2" width="1120" height="230" id="problemSvg"></svg>
+  <div class="row in3" style="margin-top:6px">
+    <div class="box col"><span class="hand" style="font-size:32px">Яагаад хэрэгтэй вэ?</span><br>Хэт хялбар ч биш, хэт хэцүү ч биш бодлого өгөх. Сэдвийг эзэмшсэн эсэхийг <b>шалгалтгүйгээр</b> мэдэх.</div>
+    <div class="sticky mint" style="width:330px;font-size:21px"><span class="hand" style="font-size:30px">Миний сэдэл</span><br>pimath.mn: сурагчийн оролдлогыг яг ийм хэлбэрээр хадгалдаг</div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Хоёр арга</div>
+  <h2>Нэг тоо уу, бүхэл вектор уу?</h2>
+  <div class="row" style="margin-top:8px">
+    <div class="box col in"><div class="hand" style="font-size:40px">BKT <span class="pencil" style="font-size:28px">(1994)</span></div>
+      <ul style="margin-top:6px"><li>Чадвар бүрт <b>нэг тоо</b>: P(мэднэ)</li><li>Чадварууд хоорондоо <b>хамааралгүй</b></li><li>Чадвар бүрт 4 параметр</li></ul>
+      <div class="big blue" style="margin-top:4px"><span data-v="bktParams"></span> <span style="font-size:34px">параметр</span></div></div>
+    <div class="box b2 col in2"><div class="hand" style="font-size:40px">DKT <span class="pencil" style="font-size:28px">(2015)</span></div>
+      <ul style="margin-top:6px"><li>Мэдлэг = LSTM-ийн <b><span data-v="H"></span> хэмжээст</b> далд вектор</li><li>Чадвар хоорондын холбоог <b>өгөгдлөөс сурна</b></li><li>Шинжээчийн тэмдэглэгээ заавал биш</li></ul>
+      <div class="big red" style="margin-top:4px"><span data-v="params"></span> <span style="font-size:34px">параметр</span></div></div>
+  </div>
+  <p class="in3 hand" style="font-size:34px;margin-top:16px;text-align:center">Өгүүлэл: «AUC <span class="hl">0.69 → 0.86</span>, 25%-ийн ахиц». Үнэхээр тийм үү?</p>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Загвар</div>
+  <h2>DKT дотроо юу хийдэг вэ?</h2>
+  <svg class="in" width="1120" height="400" id="dktSvg"></svg>
+  <div class="row in2" style="margin-top:2px">
+    <div class="col"><b>Оролт:</b> (бодлого, зөв/буруу) хосыг <span class="hl">нэг one-hot</span> болгоно, урт нь 2M.</div>
+    <div class="col"><b>Алдагдал:</b> M гаралтаас зөвхөн <span class="red"><b>дараагийн бодлогынх</b></span> дээр BCE тооцно.</div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Хийсэн ажил</div>
+  <h2>Би юу хийсэн бэ?</h2>
+  <div class="row">
+    <ul class="col" style="font-size:26px">
+      <li class="ok in">DKT-г <b>PyTorch-оор эхнээс нь</b> бичсэн (LSTM, RNN)</li>
+      <li class="ok in">4 суурь загвар: Marginal, сүүлийн хариулт, <b>BKT</b>, <b>PFA</b></li>
+      <li class="ok in2">2 өгөгдөл: зохиогчдын файл ба <b>өөрөө цэвэрлэсэн</b> хувилбар</li>
+      <li class="ok in2">7 туршилт: давталт, эрэмбэ, DKT+, 5-fold CV, өгөгдлийн хэмжээ…</li>
+      <li class="ok in3"><b>DKT+</b> регуляризацийг нэмж хэрэгжүүлсэн</li>
+      <li class="ok in3">Сургасан загварыг <b>энэ слайд дотор</b> ажиллуулсан</li>
+    </ul>
+    <div style="width:330px">
+      <div class="sticky in2" style="font-size:21px"><div class="hand" style="font-size:30px">Өгөгдөл B</div><span data-v="B.students"></span> сурагч<br><span data-v="B.answers"></span> хариулт<br><span data-v="B.skills"></span> чадвар</div>
+      <div class="sticky pink in3" style="font-size:21px;margin-top:26px"><div class="hand" style="font-size:30px">Сургалт</div>CPU дээр, нэг эпох хэдхэн секунд<br>3 seed, early stopping</div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">Олдвор №1</div>
+  <h2>Зохиогчдын файл <span class="hl">цаг хугацааны дараалалгүй</span></h2>
+  <p class="in">Нэг сурагчийн хариултууд. Өнгө бүр нэг чадвар <span class="pencil">(дүрслэл)</span>.</p>
+  <svg class="in2" width="1120" height="190" id="orderSvg"></svg>
+  <div class="row in3" style="margin-top:8px">
+    <div class="sticky" style="flex:1;font-size:20px"><div class="big red"><span data-v="A.sortedPct"></span></div>сурагчийн хариулт чадварын дугаараар эрэмбэлэгдсэн (A)</div>
+    <div class="sticky mint" style="flex:1;font-size:20px"><div class="big green"><span data-v="B.sortedPct"></span></div>жинхэнэ дараалалд (B) ийм сурагч</div>
+    <div class="sticky pink" style="flex:1;font-size:20px"><div class="big">4,217</div>сурагч байна. Өгүүлэлд 15,931 гэж бичсэн</div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Туршилт 1 · Давталт</div>
+  <h2>Зохиогчдын файл дээр давтахад</h2>
+  <div class="row">
+    <svg class="in" width="760" height="430" id="chartA"></svg>
+    <div class="col">
+      <div class="box in2" style="font-size:22px">__T_E1__</div>
+      <p class="small in3" style="margin-top:14px">★ өгүүлэлд мэдээлсэн утга. Test AUC, зохиогчдын train/test хуваалт.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">Туршилт 2–3 · Цэвэр өгөгдөл ба эрэмбэ</div>
+  <h2>Жинхэнэ дарааллаар сургахад</h2>
+  <div class="row">
+    <svg class="in" width="790" height="430" id="chartB"></svg>
+    <div class="col">
+      <div class="box in2" style="font-size:22px">__T_E23__</div>
+      <p class="small in3" style="margin-top:14px">Ижил сурагч, ижил хариулт. Зөвхөн дарааллыг өөрчилсөн.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Туршилт 4 · Сайжруулалт</div>
+  <h2>DKT+: таамаглалыг тогтворжуулах</h2>
+  <p class="in">DKT алхам бүрт <b>ганцхан гаралт</b> дээр сурдаг тул бусад таамаглал нь хэлбэлздэг. DKT+ хоёр гишүүн нэмнэ: саяхны хариултыг сэргээх, алхам хооронд жигд байх.</p>
+  <svg class="in2" width="1120" height="300" id="chartPlus"></svg>
+  <div class="box in3" style="font-size:22px;margin-top:4px">__T_PLUS__</div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Туршилт 6 · Өгөгдлийн хэмжээ</div>
+  <h2>DKT-д хэр их өгөгдөл хэрэгтэй вэ?</h2>
+  <div class="row">
+    <svg class="in" width="770" height="440" id="chartSize"></svg>
+    <div class="col">
+      <div class="box in2" style="font-size:22px">__T_SIZE__</div>
+      <div class="sticky mint in3" style="font-size:20px;margin-top:22px"><span class="hand" style="font-size:28px">pimath.mn-д</span><br>__T_PIMATH__</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="demoSlide">
+  <div class="kicker">Амьд demo</div>
+  <h2 style="margin-bottom:4px;font-size:54px">Загвар яг одоо энэ хуудсан дээр ажиллаж байна</h2>
+  <div class="row" style="gap:26px">
+    <div style="width:420px">
+      <p style="font-size:21px;margin-bottom:6px"><b>1.</b> Баруун талаас чадвар сонгоно <span class="hand" style="font-size:30px">→</span></p>
+      <p style="font-size:21px;margin:10px 0 8px"><b>2.</b> Сурагч яаж бодсон бэ?</p>
+      <button class="btn g" id="bOk">✓ Зөв</button><button class="btn r" id="bNo">✗ Буруу</button>
+      <button class="btn" id="bReset" style="font-size:26px;padding:4px 16px" aria-label="Шинээр эхлэх">↺</button>
+      <p style="font-size:21px;margin:16px 0 0"><b>3.</b> Сурагчийн түүх</p>
+      <div id="strip"></div>
+      <p class="small" id="demoInfo"></p>
+    </div>
+    <div class="col">
+      <p style="font-size:20px;margin-bottom:6px"><b>Зөв бодох магадлал</b> <span class="pencil">(босоо зураас = бүх сурагчийн дундаж)</span></p>
+      <div id="bars"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Туршилт 7 · Тайлбар</div>
+  <h2>Нэг сурагчийн мэдлэгийн явц</h2>
+  <p class="in" style="font-size:22px">Test-ийн нэг сурагчийн эхний 50 хариулт. Мөр = чадвар, өнгө = таамагласан магадлал, ● зөв, ○ буруу.</p>
+  <div class="box in2" style="padding:8px;background:#fff"><img src="__IMG_TRAJ__" alt="DKT ба DKT+ загварын таамагласан мэдлэгийн төлөв 50 алхамд" style="max-width:100%;max-height:440px;display:block;margin:0 auto"></div>
+  <p class="in3 small" style="margin-top:8px">__T_TRAJ__</p>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Дүгнэлт</div>
+  <h2>Юу сурсан бэ?</h2>
+  <ul style="font-size:25px">__T_CONCL__</ul>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <h1 class="in" style="margin-top:150px;text-align:center">Асуулт байна уу?</h1>
+  <p class="in2 hand" style="font-size:40px;text-align:center;margin-top:18px">Анхаарал тавьсанд баярлалаа</p>
+  <p class="in3" style="text-align:center;margin-top:44px;font-size:22px">Код: <b>CS308_BD2_DKT_B231910012.ipynb</b> · Demo: <b>CS308_BD2_demo_B231910012.ipynb</b><br><span class="pencil">github.com/mrbuus/Machine-Learning → Bie_daalt/Bie_daalt2</span></p>
+</section>
+
+<div id="nav"><button id="prev" aria-label="Өмнөх слайд">←</button><span id="pg"></span><button id="next" aria-label="Дараагийн слайд">→</button></div>
+</div>
+
+<script>
+const R = __DATA__;
+const W = __WEB__;
+
+/* ---------- гараар зурсан мэт SVG туслахууд ---------- */
+let _s = 11; const rnd = () => { _s = (_s * 16807) % 2147483647; return _s / 2147483647 - 0.5; };
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, a, parent, txt) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (txt != null) e.textContent = txt; parent.appendChild(e); return e; }
+function wl(x1, y1, x2, y2, j = 2.2) { const L = Math.hypot(x2 - x1, y2 - y1), k = Math.min(j * 2, L / 14);
+  return `M${x1 + rnd() * j},${y1 + rnd() * j} Q${(x1 + x2) / 2 + rnd() * k * 2},${(y1 + y2) / 2 + rnd() * k * 2} ${x2 + rnd() * j},${y2 + rnd() * j}`; }
+function wr(x, y, w, h, j = 2.2) { const p = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]].map(([a, b]) => [a + rnd() * j, b + rnd() * j]);
+  let d = `M${p[0]}`; for (let i = 0; i < 4; i++) { const a = p[i], b = p[(i + 1) % 4]; d += ` Q${(a[0] + b[0]) / 2 + rnd() * j},${(a[1] + b[1]) / 2 + rnd() * j} ${b}`; } return d + "Z"; }
+function line(svg, x1, y1, x2, y2, c = "var(--ink)", w = 3) { el("path", { d: wl(x1, y1, x2, y2), stroke: c, "stroke-width": w, fill: "none", "stroke-linecap": "round" }, svg); }
+function rect(svg, x, y, w, h, fill, c = "var(--ink)", sw = 3) { return el("path", { d: wr(x, y, w, h), fill, stroke: c, "stroke-width": sw, "stroke-linejoin": "round" }, svg); }
+function hatch(svg, id, color) { let defs = svg.querySelector("defs") || el("defs", {}, svg);
+  const p = el("pattern", { id, width: 9, height: 9, patternUnits: "userSpaceOnUse", patternTransform: `rotate(${38 + rnd() * 10})` }, defs);
+  el("rect", { width: 9, height: 9, fill: color, opacity: .22 }, p); el("line", { x1: 0, y1: 0, x2: 0, y2: 9, stroke: color, "stroke-width": 4.5 }, p); return `url(#${id})`; }
+function arrow(svg, x1, y1, x2, y2, c = "var(--ink)", w = 3) { line(svg, x1, y1, x2, y2, c, w); const a = Math.atan2(y2 - y1, x2 - x1);
+  for (const s of [-1, 1]) line(svg, x2, y2, x2 - 15 * Math.cos(a + s * .45), y2 - 15 * Math.sin(a + s * .45), c, w); }
+function mark(svg, x, y, ok, s = 13) { if (ok) { el("path", { d: `M${x - s},${y} L${x - s * .3},${y + s * .8} L${x + s},${y - s * .9}`, stroke: "var(--green)", "stroke-width": 6, fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" }, svg); }
+  else { line(svg, x - s, y - s, x + s, y + s, "var(--red)", 6); line(svg, x + s, y - s, x - s, y + s, "var(--red)", 6); } }
+const fmt = (v, d = 3) => (+v).toFixed(d);
+
+/* ---------- баганан график ---------- */
+function barChart(id, cats, series, opt = {}) {
+  const svg = document.getElementById(id), Wd = +svg.getAttribute("width"), Ht = +svg.getAttribute("height");
+  const m = { l: 62, r: 10, t: 46, b: 74 }, y0 = opt.ymin ?? 0.5, y1 = opt.ymax ?? 0.9;
+  const X = i => m.l + (Wd - m.l - m.r) * i / cats.length, Y = v => Ht - m.b - (Ht - m.t - m.b) * (v - y0) / (y1 - y0);
+  for (let v = y0; v <= y1 + 1e-9; v += 0.1) { el("path", { d: wl(m.l, Y(v), Wd - m.r, Y(v), 1), stroke: "var(--pencil)", "stroke-width": 1.2, "stroke-dasharray": "5 6", fill: "none" }, svg);
+    el("text", { x: m.l - 10, y: Y(v) + 6, "text-anchor": "end", "font-size": 18 }, svg, v.toFixed(1)); }
+  const gw = (Wd - m.l - m.r) / cats.length, bw = Math.min(64, (gw - 22) / series.length);
+  cats.forEach((c, i) => {
+    series.forEach((s, k) => { const v = s.vals[i]; if (v == null) return;
+      const x = X(i) + (gw - bw * series.length) / 2 + k * bw;
+      rect(svg, x + 2, Y(v), bw - 4, Y(y0) - Y(v), hatch(svg, `${id}h${k}`, s.color), s.color);
+      el("text", { x: x + bw / 2, y: Y(v) - 7, "text-anchor": "middle", "font-size": series.length > 2 ? 15 : 19, class: "ht" }, svg, fmt(v)); });
+    const words = c.split(" "); words.forEach((wd, j) => el("text", { x: X(i) + gw / 2, y: Ht - m.b + 26 + j * 21, "text-anchor": "middle", "font-size": 18 }, svg, wd)); });
+  (opt.stars || []).forEach(s => { const i = cats.indexOf(s.cat); if (i < 0) return; const x = X(i) + gw / 2;
+    el("text", { x: x + 44, y: Y(s.val) + 12, "text-anchor": "middle", "font-size": 38, style: "fill:var(--red)" }, svg, "★");
+    el("text", { x: x + 64, y: Y(s.val) + 6, "font-size": 22, class: "ht", style: "fill:var(--red)" }, svg, fmt(s.val, 2)); });
+  line(svg, m.l, Y(y0), Wd - m.r, Y(y0)); line(svg, m.l, m.t - 8, m.l, Y(y0));
+  el("text", { x: 14, y: 22, "font-size": 20, class: "ht" }, svg, "test AUC");
+  let lx = m.l + 60; series.forEach((s, k) => { if (!s.name) return;
+    rect(svg, lx, 8, 22, 18, hatch(svg, `${id}l${k}`, s.color), s.color, 2); el("text", { x: lx + 30, y: 24, "font-size": 18 }, svg, s.name); lx += 52 + s.name.length * 10.2; });
+}
+
+/* ---------- шугаман график (log x) ---------- */
+function lineChart(id, xs, series) {
+  const svg = document.getElementById(id), Wd = +svg.getAttribute("width"), Ht = +svg.getAttribute("height");
+  const m = { l: 62, r: 150, t: 22, b: 62 }, all = series.flatMap(s => s.vals);
+  const y0 = Math.floor(Math.min(...all) * 20) / 20, y1 = Math.ceil(Math.max(...all) * 20) / 20;
+  const lx = xs.map(Math.log10), X = v => m.l + (Wd - m.l - m.r) * (Math.log10(v) - lx[0]) / (lx[lx.length - 1] - lx[0]);
+  const Y = v => Ht - m.b - (Ht - m.t - m.b) * (v - y0) / (y1 - y0);
+  for (let v = y0; v <= y1 + 1e-9; v += 0.05) { el("path", { d: wl(m.l, Y(v), Wd - m.r, Y(v), 1), stroke: "var(--pencil)", "stroke-width": 1.2, "stroke-dasharray": "5 6", fill: "none" }, svg);
+    el("text", { x: m.l - 10, y: Y(v) + 6, "text-anchor": "end", "font-size": 18 }, svg, v.toFixed(2)); }
+  xs.forEach(x => el("text", { x: X(x), y: Ht - m.b + 26, "text-anchor": "middle", "font-size": 17 }, svg, x >= 1000 ? Math.round(x / 1000) + "K" : x));
+  el("text", { x: (m.l + Wd - m.r) / 2, y: Ht - 8, "text-anchor": "middle", "font-size": 19 }, svg, "сургалтын хариултын тоо");
+  const ends = series.map(s => Y(s.vals[s.vals.length - 1])); const ord = ends.map((_, i) => i).sort((a, b) => ends[a] - ends[b]);
+  for (let i = 1; i < ord.length; i++) if (ends[ord[i]] - ends[ord[i - 1]] < 24) ends[ord[i]] = ends[ord[i - 1]] + 24;
+  series.forEach((s, k) => { let d = ""; s.vals.forEach((v, i) => { if (i) d += " " + wl(X(xs[i - 1]), Y(s.vals[i - 1]), X(xs[i]), Y(v), 1.2); });
+    el("path", { d, stroke: s.color, "stroke-width": s.bold ? 6 : 3.2, fill: "none", "stroke-linecap": "round" }, svg);
+    s.vals.forEach((v, i) => el("circle", { cx: X(xs[i]), cy: Y(v), r: s.bold ? 7 : 5, fill: "#fff", stroke: s.color, "stroke-width": 3 }, svg));
+    el("text", { x: Wd - m.r + 12, y: ends[k] + 7, "font-size": s.bold ? 25 : 20, class: "ht", style: `fill:${s.color}` }, svg, s.name); });
+  line(svg, m.l, Y(y0), Wd - m.r, Y(y0)); line(svg, m.l, m.t - 6, m.l, Y(y0));
+}
+
+/* ---------- LSTM: PyTorch-оос экспортолсон жингээр хөтөч дээр ---------- */
+//<LSTM>
+function f32(b64) { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float32Array(u.buffer); }
+function makeLSTM(W) {
+  const M = W.M, H = W.H, wih = f32(W.w_ih), whh = f32(W.w_hh), b = f32(W.b), wo = f32(W.w_out), bo = f32(W.b_out);
+  const sig = z => 1 / (1 + Math.exp(-z));
+  let h = new Float64Array(H), c = new Float64Array(H);
+  return {
+    reset() { h = new Float64Array(H); c = new Float64Array(H); },
+    step(q, a) {                                   // x = q + M·a; one-hot тул w_ih-ийн нэг мөрийг сонгоно
+      const x = q + M * a, g = new Float64Array(4 * H);
+      for (let r = 0; r < 4 * H; r++) { let s = wih[x * 4 * H + r] + b[r]; const o = r * H; for (let k = 0; k < H; k++) s += whh[o + k] * h[k]; g[r] = s; }
+      const h2 = new Float64Array(H);
+      for (let k = 0; k < H; k++) { const i = sig(g[k]), f = sig(g[H + k]), gg = Math.tanh(g[2 * H + k]), o = sig(g[3 * H + k]);
+        c[k] = f * c[k] + i * gg; h2[k] = o * Math.tanh(c[k]); }
+      h = h2; const y = new Float64Array(M);
+      for (let j = 0; j < M; j++) { let s = bo[j]; const o = j * H; for (let k = 0; k < H; k++) s += wo[o + k] * h[k]; y[j] = sig(s); }
+      return y;
+    }
+  };
+}
+function selfCheck(W) { const m = makeLSTM(W); let y; W.check.q.forEach((q, t) => y = m.step(q, W.check.a[t]));
+  return Math.max(...W.check.p_last.map((p, j) => Math.abs(p - y[j]))); }
+//</LSTM>
+
+/* ---------- слайдуудыг бөглөх ---------- */
+const V = {
+  H: W.H, params: R.params.toLocaleString("en-US"), bktParams: (4 * W.M).toLocaleString("en-US"),
+  "B.students": R.data["B: цэвэр, цаг хугацааны"]["сурагч"].toLocaleString("en-US"),
+  "B.answers": R.data["B: цэвэр, цаг хугацааны"]["хариулт"].toLocaleString("en-US"),
+  "B.skills": R.data["B: цэвэр, цаг хугацааны"]["чадвар"],
+  "A.sortedPct": R.data["A: зохиогчдын файл"]["чадвараар эрэмбэлэгдсэн сурагч"],
+  "B.sortedPct": R.data["B: цэвэр, цаг хугацааны"]["чадвараар эрэмбэлэгдсэн сурагч"],
+};
+document.querySelectorAll("[data-v]").forEach(e => e.textContent = V[e.dataset.v]);
+
+(function cover() { const svg = document.getElementById("coverStrip"); [1, 0, 1, 1, 0, 1].forEach((ok, i) => { rect(svg, 8 + i * 104, 14, 84, 84, "#fff"); mark(svg, 50 + i * 104, 56, ok, 20); });
+  rect(svg, 8 + 6 * 104, 14, 84, 84, "var(--hl)"); el("text", { x: 50 + 6 * 104, y: 78, "text-anchor": "middle", "font-size": 66, class: "ht" }, svg, "?"); })();
+
+(function problem() { const svg = document.getElementById("problemSvg");
+  const seq = [["Бутархай", 0], ["Бутархай", 0], ["Бутархай", 1], ["Пропорц", 1], ["Бутархай", 1], ["Пропорц", 0]];
+  seq.forEach(([n, ok], i) => { const x = 10 + i * 138; rect(svg, x, 40, 118, 104, "#fff"); el("text", { x: x + 59, y: 70, "text-anchor": "middle", "font-size": 19 }, svg, n); mark(svg, x + 59, 108, ok, 15);
+    el("text", { x: x + 59, y: 172, "text-anchor": "middle", "font-size": 18, style: "fill:var(--pencil)" }, svg, "t = " + (i + 1)); if (i) arrow(svg, x - 18, 92, x - 3, 92, "var(--pencil)", 2); });
+  const x = 10 + 6 * 138; arrow(svg, x - 18, 92, x - 3, 92, "var(--pencil)", 2); rect(svg, x, 40, 118, 104, "var(--hl)", "var(--red)", 4);
+  el("text", { x: x + 59, y: 70, "text-anchor": "middle", "font-size": 19 }, svg, "Пропорц"); el("text", { x: x + 59, y: 128, "text-anchor": "middle", "font-size": 58, class: "ht", style: "fill:var(--red)" }, svg, "?");
+  el("text", { x: x + 150, y: 84, "font-size": 34, class: "ht", style: "fill:var(--red)" }, svg, "P(зөв) = ?"); el("text", { x: x + 150, y: 116, "font-size": 19, style: "fill:var(--pencil)" }, svg, "загварын гаралт");
+  el("text", { x: 10, y: 22, "font-size": 24, class: "ht" }, svg, "нэг сурагчийн түүх"); el("path", { d: wl(10, 200, 10 + 6 * 138 - 20, 200), stroke: "var(--blue)", "stroke-width": 3, fill: "none" }, svg);
+  el("text", { x: 300, y: 224, "font-size": 21, class: "ht", style: "fill:var(--blue)" }, svg, "мэдэгдэж байгаа хэсэг"); })();
+
+(function dkt() { const svg = document.getElementById("dktSvg"); const xs = [150, 420, 690];
+  xs.forEach((x, i) => { const t = i + 1;
+    rect(svg, x - 78, 318, 156, 52, "#eef1f5"); el("text", { x, y: 352, "text-anchor": "middle", "font-size": 22 }, svg, `(q${"₁₂₃"[i]}, a${"₁₂₃"[i]})`);
+    arrow(svg, x, 314, x, 262); rect(svg, x - 70, 196, 140, 62, "#dbe7fb", "var(--blue)", 3.5);
+    el("text", { x, y: 237, "text-anchor": "middle", "font-size": 30, class: "ht" }, svg, "LSTM"); arrow(svg, x, 192, x, 148);
+    const hs = [[.5, .8, .35, .6, .45], [.4, .85, .3, .7, .5], [.55, .9, .25, .75, .4]][i], hi = [1, 3, 0][i];
+    hs.forEach((v, k) => { const bx = x - 62 + k * 26; rect(svg, bx, 140 - v * 76, 20, v * 76, k === hi ? "var(--hl)" : "#fff", k === hi ? "var(--red)" : "var(--ink)", k === hi ? 3.5 : 2); });
+    el("text", { x: x + 78, y: 124, "font-size": 21, style: "fill:var(--pencil)" }, svg, `y${"₁₂₃"[i]}`);
+    if (i < 2) { arrow(svg, x + 74, 226, xs[i + 1] - 76, 226, "var(--blue)", 3.5); el("text", { x: (x + xs[i + 1]) / 2, y: 212, "text-anchor": "middle", "font-size": 21, style: "fill:var(--blue)" }, svg, `h${"₁₂"[i]}`); }
+    el("text", { x: x - 62 + hi * 26 + 10, y: 40, "text-anchor": "middle", "font-size": 20, class: "ht", style: "fill:var(--red)" }, svg, `q${"₂₃₄"[i]}`); arrow(svg, x - 62 + hi * 26 + 10, 46, x - 62 + hi * 26 + 10, 60, "var(--red)", 2.5); });
+  arrow(svg, 764, 226, 836, 226, "var(--blue)", 3.5); el("text", { x: 852, y: 234, "font-size": 34, class: "ht" }, svg, "…");
+  rect(svg, 890, 54, 218, 150, "#fff0a3", "var(--ink)", 3); el("text", { x: 999, y: 88, "text-anchor": "middle", "font-size": 27, class: "ht" }, svg, "M гаралт");
+  el("text", { x: 999, y: 118, "text-anchor": "middle", "font-size": 18 }, svg, "бодлого бүрийг зөв"); el("text", { x: 999, y: 142, "text-anchor": "middle", "font-size": 18 }, svg, "бодох магадлал");
+  el("text", { x: 999, y: 180, "text-anchor": "middle", "font-size": 19, style: "fill:var(--red)" }, svg, "шар = сурах гаралт");
+  el("text", { x: 14, y: 232, "font-size": 21, style: "fill:var(--blue)" }, svg, "h₀"); arrow(svg, 44, 226, 76, 226, "var(--blue)", 3.5); })();
+
+(function order() { const svg = document.getElementById("orderSvg"); const col = ["#2c6bcf", "#e08a1e", "#2a9460", "#d6453a", "#8a5bc4"];
+  const chrono = [0, 0, 1, 0, 1, 1, 2, 0, 2, 2, 3, 1, 3, 3, 2, 4, 4, 3, 4, 0, 4, 1], sorted = [...chrono].sort((a, b) => a - b);
+  [["A: зохиогчдын файл (чадвараар эрэмбэлсэн)", sorted, 34], ["B: жинхэнэ цаг хугацааны дараалал", chrono, 128]].forEach(([name, s, y]) => {
+    el("text", { x: 6, y: y - 8, "font-size": 21, class: "ht" }, svg, name);
+    s.forEach((k, i) => rect(svg, 6 + i * 50, y, 42, 42, hatch(svg, "or" + y + i, col[k]), col[k], 2.5)); }); })();
+
+const C = { g: "#8b9098", b: "#2c6bcf", o: "#e08a1e", r: "#d6453a", n: "#2a9460", p: "#8a5bc4" };
+const cats = ["Marginal", "Сүүлийн хариулт", "PFA", "BKT", "DKT-LSTM"], lab = c => c === "DKT-LSTM" ? "DKT" : c;
+barChart("chartA", cats.map(lab), [{ color: C.b, vals: cats.map(c => R.A[c]) }],
+  { stars: Object.entries(R.paper).map(([c, v]) => ({ cat: lab(c), val: v })) });
+barChart("chartB", cats.map(lab), [{ name: "B: цаг хугацааны", color: C.b, vals: cats.map(c => R.B[c]) },
+  { name: "B: чадвараар эрэмбэлсэн", color: C.o, vals: cats.map(c => R.B_sorted[c]) }, { name: "A: зохиогчдын файл", color: C.g, vals: cats.map(c => R.A[c]) }]);
+
+(function plus() { const svg = document.getElementById("chartPlus"); const P = R.plus;
+  [["test AUC", "test AUC", 3, "их = сайн"], ["долгионтолт w1", "Долгионтолт", 4, "бага = сайн"], ["нийцэл", "Нийцэл", 3, "их = сайн"]].forEach(([key, name, d, note], i) => {
+    const x = 30 + i * 372, a = P["DKT"][key], b = P["DKT+"][key], mx = Math.max(a, b) * 1.12;
+    el("text", { x: x + 150, y: 34, "text-anchor": "middle", "font-size": 34, class: "ht" }, svg, name); el("text", { x: x + 150, y: 58, "text-anchor": "middle", "font-size": 18, style: "fill:var(--pencil)" }, svg, note);
+    [[a, "DKT", C.g], [b, "DKT+", C.n]].forEach(([v, n, c], k) => { const h = 170 * v / mx, bx = x + 50 + k * 110;
+      rect(svg, bx, 250 - h, 84, h, hatch(svg, "pl" + i + k, c), c); el("text", { x: bx + 42, y: 242 - h, "text-anchor": "middle", "font-size": 26, class: "ht" }, svg, fmt(v, d));
+      el("text", { x: bx + 42, y: 278, "text-anchor": "middle", "font-size": 21 }, svg, n); });
+    line(svg, x + 30, 250, x + 270, 250); }); })();
+
+lineChart("chartSize", R.curve.map(r => r["хариулт"]), [
+  { name: "Marginal", color: C.g, vals: R.curve.map(r => r["Marginal"]) }, { name: "Сүүлийн хариулт", color: C.p, vals: R.curve.map(r => r["Сүүлийн хариулт"]) },
+  { name: "BKT", color: C.o, vals: R.curve.map(r => r["BKT"]) }, { name: "PFA", color: C.n, vals: R.curve.map(r => r["PFA"]) },
+  { name: "DKT", color: C.r, bold: true, vals: R.curve.map(r => r["DKT-LSTM"]) }]);
+
+/* ---------- амьд demo ---------- */
+(function demo() {
+  const MN = [["Addition and Subtraction Fractions", "Бутархай нэмэх, хасах"], ["Multiplication Fractions", "Бутархай үржүүлэх"], ["Division Fractions", "Бутархай хуваах"],
+    ["Conversion of Fraction Decimals Percents", "Бутархай ↔ хувь хөрвүүлэх"], ["Addition and Subtraction Integers", "Бүхэл тоо нэмэх, хасах"],
+    ["Equation Solving Two or Fewer Steps", "Тэгшитгэл (≤ 2 алхам)"],
+    ["Equation Solving More Than Two Steps", "Тэгшитгэл (> 2 алхам)"], ["Proportion", "Пропорц"], ["Finding Percents", "Хувь олох"], ["Pythagorean Theorem", "Пифагорын теорем"]]
+    .map(([en, mn]) => ({ i: W.skills.indexOf(en), mn })).filter(s => s.i >= 0);
+  const net = makeLSTM(W), err = selfCheck(W); let cur = 0, n = 0;
+  const bars = document.getElementById("bars"), strip = document.getElementById("strip");
+  MN.forEach((s, k) => { const b = document.createElement("button"); b.className = "bar"; b.onclick = () => { cur = k; paint(); }; b.innerHTML = `<div class="nm">${s.mn}</div><div class="tr"><div class="fl"></div><div class="mk" style="left:${W.acc[s.i] * 100}%"></div></div><div class="vl"></div>`; bars.appendChild(b); });
+  const hue = p => `hsl(${Math.round(p * 125)} 62% 56%)`;
+  function paint(y) { [...bars.children].forEach((b, k) => { b.classList.toggle("cur", k === cur);
+    if (y !== undefined) { const p = y ? y[MN[k].i] : W.acc[MN[k].i]; b.querySelector(".fl").style.width = p * 100 + "%"; b.querySelector(".fl").style.background = hue(p); b.querySelector(".vl").textContent = p.toFixed(2); } }); }
+  function answer(a) { const y = net.step(MN[cur].i, a); n++; const s = document.createElement("span"); s.className = "c" + a; s.textContent = (a ? "✓ " : "✗ ") + MN[cur].mn; strip.appendChild(s); paint(y); info(); }
+  function reset() { net.reset(); n = 0; strip.innerHTML = ""; paint(null); info(); }
+  function info() { document.getElementById("demoInfo").textContent = `LSTM ${W.H} нэгж · ${R.params.toLocaleString("en-US")} параметр · ${W.M} чадвар. PyTorch-той тулгасан зөрүү: ${err.toExponential(1)}` + (n ? ` · ${n} хариулт` : " · одоогоор хариултгүй тул дундаж утга"); }
+  document.getElementById("bOk").onclick = () => answer(1); document.getElementById("bNo").onclick = () => answer(0); document.getElementById("bReset").onclick = reset;
+  reset(); window._demo = { answer, reset, pick: k => { cur = k; paint(); }, err };
+})();
+
+/* ---------- слайд солих ---------- */
+const slides = [...document.querySelectorAll(".slide")]; let cs = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+function go(i) { cs = Math.min(slides.length - 1, Math.max(0, i)); slides.forEach((s, k) => s.classList.toggle("on", k === cs)); document.getElementById("pg").textContent = `${cs + 1} / ${slides.length}`; history.replaceState(null, "", "#" + (cs + 1)); }
+document.getElementById("prev").onclick = () => go(cs - 1); document.getElementById("next").onclick = () => go(cs + 1);
+addEventListener("keydown", e => { if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(cs + 1); } else if (["ArrowLeft", "PageUp"].includes(e.key)) go(cs - 1);
+  else if (e.key === "Home") go(0); else if (e.key === "End") go(slides.length - 1); else if (e.key === "f") document.documentElement.requestFullscreen?.(); });
+function fit() { const k = Math.min(innerWidth / 1280, innerHeight / 720), st = document.getElementById("stage"); st.style.transform = `scale(${k}) translate(-50%,-50%)`; }
+addEventListener("resize", fit); fit(); go(cs);
+</script>
+</body>
+</html>

@@ -54,3 +54,6 @@ dkt_data/
 !Bie_daalt/Bie_daalt1/BD1_DKT_B231910012.pdf
 Lab/Lab14/kaggle_out_*/*.dat
 **/__pycache__/
+
+# Бие даалт 2-ын demo-д хэрэгтэй сургасан загвар
+!Bie_daalt/Bie_daalt2/dkt_demo.pt
