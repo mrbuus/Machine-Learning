@@ -296,6 +296,202 @@ def closing(prs):
          fill=PAPER)
 
 
+# ---------------------------------------------------------------- кодын карт
+import re
+
+MONO = "Roboto Mono"
+CODE_BG, TAPE = RGBColor(0x1E, 0x22, 0x30), RGBColor(0xF3, 0xEC, 0xD2)
+C_TXT, C_KW, C_STR = RGBColor(0xE6, 0xE8, 0xEE), RGBColor(0xC7, 0x92, 0xEA), RGBColor(0xC3, 0xE8, 0x8D)
+C_COM, C_NUM, C_FN = RGBColor(0x7F, 0x8C, 0x98), RGBColor(0xF7, 0x8C, 0x6C), RGBColor(0x82, 0xAA, 0xFF)
+TOKEN = re.compile(r"(?P<com>#.*)|(?P<str>\"[^\"]*\"|'[^']*')|(?P<kw>\b(?:def|class|return|for|in|if|else|import|from|"
+                   r"with|lambda|not|and|or|None|True|False|self|super)\b)|(?P<num>\b\d+(?:\.\d+)?\b)|(?P<fn>\b\w+(?=\())")
+LINE = 0.27      # мөрийн өндөр, инч (Pt(19.5))
+
+
+def code_card(s, x, y, w, code, size=13):
+    """Хар өнгийн кодын карт, дээрээ туузтай. Мөр бүрийн y-г буцаана."""
+    lines = code.strip("\n").split("\n")
+    h = 0.5 + LINE * len(lines)
+    shape(s.shapes, MSO_SHAPE.RECTANGLE, x + 0.08, y + 0.09, w, h, fill=SHADOW, rot=-0.6)
+    shape(s.shapes, MSO_SHAPE.RECTANGLE, x, y, w, h, fill=CODE_BG, rot=-0.6)
+    for tx in (x + 0.35, x + w - 1.35):
+        shape(s.shapes, MSO_SHAPE.RECTANGLE, tx, y - 0.16, 1.0, 0.32, fill=TAPE, rot=(-6, 5)[tx > x + 1])
+    box = s.shapes.add_textbox(Inches(x + 0.3), Inches(y + 0.25), Inches(w - 0.5), Inches(h - 0.4))
+    tf = box.text_frame
+    tf.word_wrap = False
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for i, line in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.line_spacing = Pt(LINE * 72)
+        pos = 0
+        for m in TOKEN.finditer(line):
+            if m.start() > pos:
+                run(p, line[pos:m.start()], C_TXT, size)
+            col = {"com": C_COM, "str": C_STR, "kw": C_KW, "num": C_NUM, "fn": C_FN}[m.lastgroup]
+            run(p, m.group(), col, size)
+            pos = m.end()
+        run(p, line[pos:] or " ", C_TXT, size)
+    box.rotation = -0.6
+    return lambda i: y + 0.25 + LINE * i + LINE / 2
+
+
+def run(p, s, color, size):
+    r = p.add_run()
+    r.text = s
+    r.font.name, r.font.size, r.font.color.rgb = MONO, Pt(size), color
+
+
+def pin(s, ly, x_from, x_note, note_txt, color=RED, size=21, w=3.3):
+    """Улаан сум кодын мөр рүү заана, хажууд нь гар бичмэл тайлбар (нэг мөр)."""
+    block_arrow(s.shapes, x_note - 0.62, ly - 0.08, 0.5, 0.16, rot=180, color=color)
+    box = hand(s.shapes, x_note, ly - 0.2, w, 0.4, note_txt, size, color, rot=-1)
+    box.text_frame.word_wrap = False
+
+
+def code_data(prs):
+    s = new_slide("Код · 1", "Өгөгдлийг цэвэрлэх")
+    ly = code_card(s, 0.85, 1.85, 8.2, """
+raw = pd.read_csv(B_CSV, usecols=["order_id", "user_id",
+                  "skill_id", "skill_name", "correct"])
+
+clean = (raw.dropna(subset=["skill_id"])
+            .drop_duplicates("order_id")
+            .sort_values(["user_id", "order_id"]))
+
+clean["q"] = clean.skill_id.map(sid2idx)
+B_all = [(g.q.values, g.correct.values)
+         for _, g in clean.groupby("user_id")]
+""")
+    pin(s, ly(4), 9.05, 9.55, "чадвар хоосон: 63 755")
+    pin(s, ly(5), 9.05, 9.55, "давхардал: 54 896")
+    pin(s, ly(6), 9.05, 9.55, "жинхэнэ цагийн дараалал!")
+    pin(s, ly(9), 9.05, 9.55, "сурагч болгонд (q, a)", PEN)
+    note(s.shapes, 0.85, 5.6, 5.4, 1.4, "Эх файлд 401 756 мөр · 4 217 сурагч\nЦэвэрлэсний дараа 4 027 сурагч · 282 969 хариулт · 112 чадвар",
+         15, rot=-1.5, fill=PAPER, bold_first=True)
+    note(s.shapes, 6.65, 5.65, 5.9, 1.35, "order_id нь систем хариултыг хадгалсан дараалал тул түүгээр эрэмбэлбэл цаг хугацааны дараалал сэргэнэ",
+         15, rot=1.2, fill=MINT)
+
+
+def code_input(prs):
+    s = new_slide("Код · 2", "(бодлого, зөв/буруу) хосыг тоо болгох")
+    ly = code_card(s, 0.85, 1.85, 7.6, """
+x = q + M * a               # M = 112
+
+x[i, :n]      = q[:-1] + M * a[:-1]
+q_next[i, :n] = q[1:]
+a_next[i, :n] = a[1:]
+mask[i, :n]   = True
+
+one_hot = F.one_hot(x, 2 * M)    # (B, T, 224)
+""")
+    pin(s, ly(0), 8.45, 8.95, "хос = нэг индекс")
+    pin(s, ly(2), 8.45, 8.95, "оролт: t = 1 ... T-1", PEN)
+    pin(s, ly(3), 8.45, 8.95, "зорилт: дараагийн бодлого", PEN)
+    pin(s, ly(5), 8.45, 8.95, "padding-ийг алгасна")
+
+    paper(s.shapes, 0.85, 4.85, 11.7, 2.2, 0.5)
+    text(s.shapes, 1.15, 5.05, 11.2, 0.35, "Жишээ: «Бутархай нэмэх, хасах» (q = 73) бодлогыг зөв (a = 1) бодсон", 15, INK, bold=True)
+    text(s.shapes, 1.15, 5.42, 11.2, 0.35, "x = 73 + 112 · 1 = 185  →  224 урттай вектор, зөвхөн 185-р байрлал нь 1", 15, GREY)
+    n, x0, cw = 32, 1.15, 0.34
+    for i in range(n):
+        lit = i == 26
+        shape(s.shapes, MSO_SHAPE.RECTANGLE, x0 + i * cw, 5.95, cw - 0.05, 0.42, fill=RED if lit else PAPER,
+              line=INK if not lit else RED, width=0.75)
+        text(s.shapes, x0 + i * cw, 6.02, cw - 0.05, 0.3, "1" if lit else "0", 11, PAPER if lit else GREY, align=PP_ALIGN.CENTER)
+    text(s.shapes, x0, 6.45, 2.0, 0.25, "0 (зөв, q=0)", 10.5, GREY)
+    text(s.shapes, x0 + 24 * cw, 6.45, 2.2, 0.25, "185", 11, RED, bold=True)
+    text(s.shapes, x0 + n * cw - 1.9, 6.45, 1.9, 0.25, "223", 10.5, GREY, align=PP_ALIGN.RIGHT)
+
+
+def code_model(prs, params=None):
+    s = new_slide("Код · 3", "DKT загвар: 10 мөр PyTorch")
+    ly = code_card(s, 0.85, 1.85, 8.6, """
+class DKT(nn.Module):
+    def __init__(self, M, hidden=200, dropout=0.2):
+        super().__init__()
+        self.M = M
+        self.rnn  = nn.LSTM(2 * M, hidden, batch_first=True)
+        self.drop = nn.Dropout(dropout)
+        self.out  = nn.Linear(hidden, M)
+
+    def forward(self, x, state=None):
+        h, state = self.rnn(F.one_hot(x, 2 * self.M).float(), state)
+        return self.out(self.drop(h)), state
+""")
+    pin(s, ly(4), 9.45, 9.95, "мэдлэгийн вектор h", PEN, w=2.7)
+    pin(s, ly(5), 9.45, 9.95, "гаралт руу л", RED, w=2.7)
+    pin(s, ly(6), 9.45, 9.95, "чадвар болгонд 1 logit", RED, w=2.7)
+    pin(s, ly(10), 9.45, 9.95, "(B, T, M) logit", PEN, w=2.7)
+    txt = "Dropout-ийг зөвхөн h → y замд хэрэглэнэ; рекуррент холбоос эвдрэхгүй (өгүүллийн 3.3)"
+    note(s.shapes, 0.85, 5.55, 6.3, 1.45, txt, 15, rot=-1.2, fill=PAPER)
+    note(s.shapes, 7.55, 5.55, 5.0, 1.45, f"{params:,} параметр".replace(",", " ") + "\nBKT-д 448" if params else
+         "Параметрийн тоо\nBKT-д 448", 17, rot=1.5, bold_first=True)
+
+
+def code_loss(prs):
+    s = new_slide("Код · 4", "Алдагдлын функц: DKT-ийн гол санаа")
+    text(s.shapes, 0.8, 1.65, 11.7, 0.5, "Загвар алхам бүрт 112 таамаглал гаргадаг ч бид зөвхөн дараагийн бодлогын хариултыг мэднэ.", 17, GREY)
+    ly = code_card(s, 0.85, 2.4, 8.9, """
+def dkt_loss(logits, q_next, a_next, mask):
+    z = logits.gather(2, q_next.unsqueeze(-1)).squeeze(-1)
+    z = z[mask]
+    loss = F.binary_cross_entropy_with_logits(
+               z, a_next[mask].float())
+    return loss, z
+""")
+    pin(s, ly(1), 9.75, 10.25, "дараагийн бодлогынх л", w=2.4)
+    pin(s, ly(2), 9.75, 10.25, "padding-ийг хаяна", w=2.4)
+    pin(s, ly(3), 9.75, 10.25, "sigmoid + BCE", PEN, w=2.4)
+    paper(s.shapes, 0.85, 4.95, 6.0, 2.05, -1)
+    text(s.shapes, 1.15, 5.15, 5.5, 0.35, "Өгүүллийн (3) тэгшитгэл", 14, GREY, bold=True)
+    text(s.shapes, 1.15, 5.55, 5.5, 0.6, "L = Σ  ℓ( yₜᵀ δ(qₜ₊₁),  aₜ₊₁ )", 24, INK)
+    text(s.shapes, 1.15, 6.25, 5.5, 0.6, "gather нь yₜᵀ δ(qₜ₊₁) буюу M элементээс нэгийг сонгоно", 13, GREY)
+    note(s.shapes, 7.25, 5.0, 5.3, 2.0, "Өөрийгөө шалгах\nгараар бодсон BCE-тэй assert-оор тулгасан: padding алхам алдагдалд нөлөөлөхгүй",
+         15, rot=1.5, fill=MINT, bold_first=True)
+
+
+def code_train(prs):
+    s = new_slide("Код · 5", "Сургалт ба үнэлгээ")
+    ly = code_card(s, 0.85, 1.85, 8.9, """
+opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+for x, q, a, mask in batches(chunk(train), bs=100):
+    logits, _ = model(x)
+    loss, _ = dkt_loss(logits, q, a, mask)
+    opt.zero_grad(); loss.backward()
+    nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    opt.step()
+
+auc = roc_auc_score(*dkt_predict(model, val))
+if auc > best: best, best_state = auc, model.state_dict()
+""")
+    pin(s, ly(1), 9.75, 10.25, "200 алхмын цонх", PEN, w=2.4)
+    pin(s, ly(5), 9.75, 10.25, "градиент тэсрэхээс хамгаална", w=2.6)
+    pin(s, ly(8), 9.75, 10.25, "early stopping", PEN, w=2.4)
+    note(s.shapes, 0.85, 5.5, 5.6, 1.5, "Сургалтад урт дарааллыг 200 алхмаар хуваана", 15, rot=-1.5, fill=PAPER)
+    note(s.shapes, 6.85, 5.5, 5.7, 1.5, "Үнэлгээнд далд төлөвийг цонхноос цонх руу дамжуулна: суурь загваруудтай ижил зорилт",
+         15, rot=1.2, fill=MINT)
+
+
+def code_bkt(prs):
+    s = new_slide("Код · 6", "Суурь загвар BKT ба олдсон алдаа")
+    ly = code_card(s, 0.85, 1.85, 8.3, """
+def bkt_update(L, o, G, S):
+    p = L * (1 - S) + (1 - L) * G      # P(correct)
+    q = (1 - L) * (1 - G) + L * S      # P(wrong), not 1 - p
+    post = L * (1 - S) / p if o else L * S / q
+    return (p if o else q), post
+
+L = np.clip(post + (1 - post) * T, EPS, 1 - EPS)
+""")
+    pin(s, ly(2), 9.15, 9.65, "1 - p-г шууд тооцно", w=3.0)
+    pin(s, ly(6), 9.15, 9.65, "P(L) > 1 болохоос сэргийлнэ", w=3.0)
+    note(s.shapes, 0.85, 4.6, 5.8, 2.4,
+         "Олдсон алдаа\nP(L) ≈ 1 ба сурагч дараалан буруу бодоход бөөрөнхийлөлтийн алдаа алхам бүрт ~18 дахин өсч, P(L) > 1, p < 0 болж байсан",
+         15, rot=-1.5, fill=PINK, bold_first=True)
+    note(s.shapes, 7.05, 4.65, 5.5, 2.35, "Бусад суурь загвар\nMarginal: чадварын дундаж\nСүүлийн хариулт: параметргүй дүрэм\nPFA: логистик регресс",
+         15, rot=1.2, bold_first=True)
+
+
 # ---------------------------------------------------------------- үр дүнгийн слайдууд (results.json-оос)
 import json
 import math
@@ -376,19 +572,24 @@ def result_e23(prs):
 
 def result_plus(prs):
     s = new_slide("Туршилт 4 · Сайжруулалт", "DKT+: таамаглалыг тогтворжуулах")
-    text(s.shapes, 0.8, 1.65, 11.7, 0.6, "DKT алхам бүрт ганцхан гаралт дээр сурдаг тул бусад таамаглал нь хэлбэлздэг. "
-         "DKT+ хоёр гишүүн нэмнэ: саяхны хариултыг сэргээх, алхам хооронд жигд байх.", 16, GREY)
+    ly = code_card(s, 0.85, 1.7, 9.4, """
+loss += lam_r * bce(y[t, q_t], a_t)               # recall the current answer
+d = y[:, 1:] - y[:, :-1]
+loss += lam_1 * d.abs().mean() + lam_2 * d.pow(2).mean()   # smooth
+""", size=12.5)
+    pin(s, ly(0), 10.25, 10.75, "саяхны хариулт", w=2.0)
+    pin(s, ly(2), 10.25, 10.75, "жигд таамаглал", PEN, w=2.0)
     P = R["plus"]
     specs = [("test AUC", "AUC", "их = сайн", 3), ("долгионтолт w1", "Долгионтолт", "бага = сайн", 4), ("нийцэл", "Нийцэл", "их = сайн", 3)]
     for j, (key, name, hint, dp) in enumerate(specs):
         x = 0.9 + j * 4.15
-        paper(s.shapes, x, 2.55, 3.75, 4.35, (-1.5, 1, -0.8)[j])
-        text(s.shapes, x, 2.75, 3.75, 0.4, name, 20, INK, bold=True, align=PP_ALIGN.CENTER)
-        text(s.shapes, x, 3.17, 3.75, 0.3, hint, 12, GREY, align=PP_ALIGN.CENTER)
+        paper(s.shapes, x, 3.15, 3.75, 3.85, (-1.5, 1, -0.8)[j])
+        text(s.shapes, x, 3.3, 3.75, 0.4, name, 20, INK, bold=True, align=PP_ALIGN.CENTER)
+        text(s.shapes, x, 3.7, 3.75, 0.3, hint, 12, GREY, align=PP_ALIGN.CENTER)
         a, b = P["DKT"][key], P["DKT+"][key]
         top = max(a, b) * 1.1
         for k, (lab, v, col) in enumerate([("DKT", a, LGREY), ("DKT+", b, RGBColor(0x2A, 0x94, 0x60))]):
-            bh = 2.2 * v / top
+            bh = 1.9 * v / top
             bx = x + 0.75 + k * 1.3
             shape(s.shapes, MSO_SHAPE.RECTANGLE, bx, 6.2 - bh, 0.95, bh, fill=col)
             text(s.shapes, bx - 0.2, 6.2 - bh - 0.32, 1.35, 0.3, f"{v:.{dp}f}", 13, INK, bold=True, align=PP_ALIGN.CENTER)
@@ -441,15 +642,27 @@ def result_size(prs):
 
 def demo_slide(prs, img=os.path.join(HERE, "demo_shot.png")):
     s = new_slide("Амьд demo", "Загвараа яг одоо ажиллуулъя")
-    paper(s.shapes, 0.85, 1.7, 8.4, 5.35, -0.8)
+    ly = code_card(s, 0.85, 1.75, 6.3, """
+ck = torch.load("dkt_demo.pt")
+model.load_state_dict(ck["state"])
+
+def knowledge(history):
+    q = torch.tensor([idx(n) for n, _ in history])
+    a = torch.tensor([c for _, c in history])
+    logits, _ = model((q + M * a).unsqueeze(0))
+    return torch.sigmoid(logits)[0]
+
+student = [("Addition and Subtraction Integers", 1)] * 3 \
+        + [("Addition and Subtraction Fractions", 0)] * 3
+show(student)
+""", size=11.5)
+    paper(s.shapes, 7.45, 1.7, 5.1, 3.6, 1.2)
     if os.path.exists(img):
-        s.shapes.add_picture(img, Inches(1.05), Inches(1.9), width=Inches(8.0))
+        s.shapes.add_picture(img, Inches(7.6), Inches(1.85), width=Inches(4.8))
     else:
-        text(s.shapes, 1.2, 4.0, 7.7, 0.5, "[demo notebook-ийн зураг]", 18, GREY, align=PP_ALIGN.CENTER)
-    note(s.shapes, 9.7, 1.8, 2.9, 2.3, "CS308_BD2_demo\nсургасан загварыг ачаалж, зохиомол сурагчийн хариултаар таамаглана", 16,
-         rot=2.5, bold_first=True)
-    note(s.shapes, 9.7, 4.45, 2.9, 2.45, "Туршиж үзэх\nжагсаалтад чадвар, 1/0 нэмээд нүдийг дахин ажиллуулна", 16, rot=-2,
-         fill=MINT, bold_first=True)
+        text(s.shapes, 7.6, 3.3, 4.8, 0.5, "[demo-ийн гаралт]", 16, GREY, align=PP_ALIGN.CENTER)
+    note(s.shapes, 7.45, 5.6, 5.1, 1.4, "Сургалтгүй, секундэд ажиллана. Чадвар, 1/0-ийг өөрчлөөд дахин ажиллуулахад таамаглал шууд өөрчлөгдөнө",
+         14, rot=-1.5, fill=MINT)
 
 
 def conclusion(prs, items):
@@ -467,6 +680,12 @@ problem(prs)
 model(prs)
 data_finding(prs)
 big_first_line(prs.slides[-1])
+code_data(prs)
+code_input(prs)
+code_model(prs, R["params"] if R else None)
+code_loss(prs)
+code_train(prs)
+code_bkt(prs)
 experiments(prs)
 if R:
     result_e1(prs)
