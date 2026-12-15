@@ -139,8 +139,6 @@ def cover(prs):
 
 # ---------------------------------------------------------------- нийтлэг хэсгүүд
 BLUE_PALE, MINT, PINK = RGBColor(0xDB, 0xE5, 0xF7), RGBColor(0xCF, 0xEB, 0xD9), RGBColor(0xF9, 0xD3, 0xCC)
-SKILL_COL = [RGBColor(0x2C, 0x6B, 0xCF), RGBColor(0xE0, 0x8A, 0x1E), RGBColor(0x2A, 0x94, 0x60),
-             RGBColor(0xC2, 0x3B, 0x33), RGBColor(0x7E, 0x57, 0xC2)]
 
 
 def hand(shapes, x, y, w, h, s, size, color=PEN, rot=-2, align=PP_ALIGN.LEFT):
@@ -181,7 +179,7 @@ def mark(shapes, ok, x, y, h=0.42):
 
 # ---------------------------------------------------------------- 2. асуудал
 def problem(prs):
-    s = new_slide("Асуудал", "Knowledge tracing гэж юу вэ?")
+    s = new_slide("Асуудал", "Мэдлэгийн мөшгилт (knowledge tracing)")
     text(s.shapes, 0.8, 1.65, 11.5, 0.5,
          "Сурагчийн өмнөх хариултуудаас дараагийн бодлогыг зөв бодох магадлалыг таамаглах.", 19, GREY)
     seq = [("Бутархай", 0), ("Бутархай", 0), ("Бутархай", 1), ("Пропорц", 1), ("Бутархай", 1), ("Пропорц", 0)]
@@ -200,13 +198,13 @@ def problem(prs):
     hand(s.shapes, 3.2, 4.78, 5.4, 0.5, "сурагчийн хариултууд (оролт)", 24, PEN, rot=-1)
 
     note(s.shapes, 0.85, 5.55, 3.7, 1.45, "Хэт хялбар ч биш, хэт хэцүү ч биш бодлого санал болгох", 18, rot=-2, fill=PAPER)
-    note(s.shapes, 4.85, 5.5, 3.7, 1.45, "Шалгалтгүйгээр сэдвийг эзэмшсэн эсэхийг мэдэх", 18, rot=1.5, fill=PAPER)
-    note(s.shapes, 8.85, 5.45, 3.7, 1.5, "pimath.mn: сурагчийн оролдлогыг яг ийм хэлбэрээр хадгалдаг", 18, rot=-1.5, fill=MINT)
+    note(s.shapes, 4.85, 5.5, 3.7, 1.45, "Тусдаа шалгалтгүйгээр сэдвийг эзэмшсэн эсэхийг мэдэх", 18, rot=1.5, fill=PAPER)
+    note(s.shapes, 8.85, 5.45, 3.7, 1.5, "pimath.mn-д сурагчийн оролдлого яг ийм дараалал болж хадгалагддаг", 18, rot=-1.5, fill=MINT)
 
 
 # ---------------------------------------------------------------- 3. загвар
 def model(prs):
-    s = new_slide("Загвар", "DKT дотроо юу хийдэг вэ?")
+    s = new_slide("Загвар", "DKT хэрхэн ажилладаг вэ?")
     xs = [1.4, 4.4, 7.4]
     for i, x in enumerate(xs):
         # оролт
@@ -233,15 +231,15 @@ def model(prs):
     text(s.shapes, 10.0, 4.1, 0.6, 0.5, "…", 28, INK, bold=True)
 
     note(s.shapes, 10.45, 1.6, 2.35, 1.9, "Оролт\n(бодлого, зөв/буруу) хосыг нэг one-hot вектор болгоно", 14, rot=3, bold_first=True)
-    note(s.shapes, 10.45, 3.95, 2.35, 2.3, "Гаралт\nбодлого бүрийг зөв бодох магадлал; зөвхөн дараагийн бодлогынх нь алдагдалд орно", 14,
+    note(s.shapes, 10.45, 3.95, 2.35, 2.3, "Гаралт\nчадвар бүрийг зөв бодох магадлал. Алдагдалд зөвхөн дараагийн бодлогынх нь орно", 14,
          rot=-2, fill=PINK, bold_first=True)
 
 
 # ---------------------------------------------------------------- өгөгдлийн эх сурвалж
 def data_source(prs):
-    s = new_slide("Өгөгдөл", "ASSISTments 2009–2010 · skill builder")
-    text(s.shapes, 0.8, 1.6, 11.7, 0.5, "АНУ-ын Worcester Polytechnic Institute-ийн онлайн математикийн систем. "
-         "Дунд сургуулийн сурагчид нэг чадварын бодлогыг эзэмших хүртлээ дараалан боддог.", 15, GREY)
+    s = new_slide("Өгөгдөл", "ASSISTments 2009–2010 (skill builder)")
+    text(s.shapes, 0.8, 1.6, 11.7, 0.5, "АНУ-ын онлайн математикийн систем (Worcester Polytechnic Institute). "
+         "Сурагч нэг чадварын бодлогыг эзэмших хүртлээ дараалан боддог.", 15, GREY)
     # хэвлэсэн хүснэгт: түүхий өгөгдлийн жишээ мөрүүд
     paper(s.shapes, 0.85, 2.45, 7.7, 3.35, -0.8)
     cols = [("order_id", 1.25), ("user_id", 1.0), ("skill_name", 2.0), ("correct", 0.95), ("attempts", 1.0), ("hints", 0.8)]
@@ -264,73 +262,12 @@ def data_source(prs):
     hand(s.shapes, 4.4, 5.2, 4.0, 0.45, "correct = таамаглах зорилт", 20, RED, rot=-2)
     text(s.shapes, 1.1, 5.25, 4.2, 0.3, "Нэг мөр = нэг бодлогын хариулт", 12, GREY)
 
-    note(s.shapes, 9.0, 2.4, 3.55, 1.65, "A · зохиогчдын файл\nGitHub: chrispiech/DeepKnowledgeTracing\n4 217 сурагч · 525 534 хариулт", 13,
+    note(s.shapes, 9.0, 2.4, 3.55, 1.65, "A · зохиогчдын файл\nDKT өгүүллийн GitHub-аас\n4 217 сурагч · 525 534 хариулт", 13,
          rot=2, bold_first=True)
-    note(s.shapes, 9.0, 4.35, 3.55, 1.65, "B · түүхий өгөгдөл\nskill_builder_data_corrected.csv\n401 756 мөр · 30 багана", 13,
+    note(s.shapes, 9.0, 4.35, 3.55, 1.65, "B · эх өгөгдөл\nskill_builder_data_corrected.csv\n401 756 мөр · 30 багана", 13,
          rot=-2, fill=MINT, bold_first=True)
-    note(s.shapes, 0.85, 6.15, 11.7, 0.95, "B-г цэвэрлэсний дараа: 4 027 сурагч · 282 969 хариулт · 112 чадвар · 75 сургууль · 153 багш",
+    note(s.shapes, 0.85, 6.15, 11.7, 0.95, "A файлд олон чадвартай бодлогын мөр давхардсан. B-г цэвэрлэсний дараа: 4 027 сурагч · 282 969 хариулт · 112 чадвар",
          14, rot=-0.5, fill=PAPER)
-
-
-# ---------------------------------------------------------------- 4. өгөгдлийн олдвор
-def data_finding(prs):
-    s = new_slide("Олдвор", "Зохиогчдын файл дараалалгүй")
-    chrono = [0, 0, 1, 0, 1, 1, 2, 0, 2, 2, 3, 1, 3, 3, 2, 4, 4, 3, 4, 0, 4, 1]
-    rows = [("A · зохиогчдын файл", sorted(chrono), 2.15), ("B · жинхэнэ дараалал (order_id)", chrono, 3.45)]
-    for label, seq, y in rows:
-        text(s.shapes, 0.85, y - 0.42, 7, 0.3, label, 15, INK, bold=True)
-        for i, k in enumerate(seq):
-            shape(s.shapes, MSO_SHAPE.RECTANGLE, 0.85 + i * 0.52, y, 0.44, 0.44, fill=SKILL_COL[k], rot=(i * 7 % 5 - 2) * 0.8)
-    hand(s.shapes, 6.9, 1.62, 5, 0.5, "чадвараар эрэмбэлсэн!", 28, RED, rot=-4)
-    text(s.shapes, 0.85, 4.05, 11, 0.3, "Нэг сурагчийн хариултууд. Нэг өнгө = нэг чадвар (дүрслэл).", 13, GREY)
-
-    note(s.shapes, 0.85, 4.75, 3.6, 2.15, "100%\nсурагчийн хариулт чадварын дугаараар эрэмбэлэгдсэн (A)", 15, rot=-2.5)
-    note(s.shapes, 4.85, 4.7, 3.6, 2.15, "14.5%\nжинхэнэ дараалалд (B) ийм сурагч", 15, rot=1.5, fill=MINT)
-    note(s.shapes, 8.85, 4.75, 3.6, 2.15, "4 217\nсурагч байна, өгүүлэлд 15 931 гэж бичсэн", 15, rot=-1, fill=PINK)
-
-
-def big_first_line(slide, size=40):
-    # наалт цаасны эхний мөрийг том тоо болгоно
-    for sh in slide.shapes:
-        if sh.has_text_frame and sh.text_frame.text[:1].isdigit() and "\n" in sh.text_frame.text:
-            r = sh.text_frame.paragraphs[0].runs[0]
-            r.font.size, r.font.bold = Pt(size), True
-
-
-# ---------------------------------------------------------------- 5. туршилтууд
-EXPERIMENTS = [("E1", "Давталт", "Зохиогчдын файл дээр 0.86 гарах уу?"),
-               ("E2", "Цэвэр өгөгдөл", "Давхардалгүй, цаг хугацааны дараалалтай"),
-               ("E3", "Эрэмбийн нөлөө", "Ижил хариултыг чадвараар эрэмбэлбэл?"),
-               ("E4", "DKT+", "Тогтворгүй таамаглалыг засах регуляризац"),
-               ("E5", "5-fold CV", "Өгүүллийн үнэлгээний арга"),
-               ("E6", "Өгөгдлийн хэмжээ", "Хэдэн хариултаас DKT давуу болох вэ?"),
-               ("E7", "Тайлбар", "Нэг сурагчийн мэдлэгийн явц")]
-
-
-def experiments(prs):
-    s = new_slide("Хийсэн ажил", "Долоон туршилт")
-    paper(s.shapes, 0.85, 1.75, 7.4, 5.3, -1)
-    y = 2.05
-    for code, name, q in EXPERIMENTS:
-        text(s.shapes, 1.2, y, 0.6, 0.35, code, 15, RED, bold=True)
-        text(s.shapes, 1.85, y, 2.4, 0.35, name, 15, INK, bold=True)
-        text(s.shapes, 4.15, y + 0.02, 3.6, 0.35, q, 12.5, GREY)
-        rule(s.shapes, 1.15, y + 0.56, 7.9, y + 0.56, RULE, 0.75)
-        y += 0.7
-    note(s.shapes, 8.75, 1.8, 3.75, 2.25, "DKT-г PyTorch-оор эхнээс нь бичсэн\nLSTM · RNN · DKT+", 18, rot=2.5, bold_first=True)
-    note(s.shapes, 8.75, 4.45, 3.75, 2.45, "4 суурь загвартай харьцуулсан\nMarginal · сүүлийн хариулт · BKT · PFA", 16,
-         rot=-2, fill=MINT, bold_first=True)
-
-
-# ---------------------------------------------------------------- төгсгөл
-def closing(prs):
-    s = prs.slides.add_slide(prs.slide_layouts[6])
-    shape(s.shapes, MSO_SHAPE.RECTANGLE, 0, 0, 13.333, 7.5, fill=DESK)
-    text(s.shapes, 0.8, 2.55, 11.7, 1.0, "Асуулт байна уу?", 54, INK, bold=True, align=PP_ALIGN.CENTER)
-    hand(s.shapes, 4.4, 3.75, 4.5, 0.7, "Анхаарал тавьсанд баярлалаа", 32, PEN, rot=-2, align=PP_ALIGN.CENTER)
-    note(s.shapes, 3.3, 5.05, 6.7, 1.35,
-         "Код: CS308_BD2_DKT_B231910012.ipynb\nDemo: CS308_BD2_demo_B231910012.ipynb\ngithub.com/mrbuus/Machine-Learning", 14, rot=-1.5,
-         fill=PAPER)
 
 
 # ---------------------------------------------------------------- кодын карт
@@ -386,7 +323,7 @@ def pin(s, ly, x_from, x_note, note_txt, color=RED, size=21, w=3.3):
 
 
 def code_data(prs):
-    s = new_slide("Код · 1", "Өгөгдлийг цэвэрлэх")
+    s = new_slide("Код 1", "Өгөгдлийг цэвэрлэх")
     ly = code_card(s, 0.85, 1.85, 8.2, """
 raw = pd.read_csv(B_CSV, usecols=["order_id", "user_id",
                   "skill_id", "skill_name", "correct"])
@@ -405,12 +342,12 @@ B_all = [(g.q.values, g.correct.values)
     pin(s, ly(9), 9.05, 9.55, "сурагч болгонд (q, a)", PEN)
     note(s.shapes, 0.85, 5.6, 5.4, 1.4, "Эх файлд 401 756 мөр · 4 217 сурагч\nЦэвэрлэсний дараа 4 027 сурагч · 282 969 хариулт · 112 чадвар",
          15, rot=-1.5, fill=PAPER, bold_first=True)
-    note(s.shapes, 6.65, 5.65, 5.9, 1.35, "order_id нь систем хариултыг хадгалсан дараалал тул түүгээр эрэмбэлбэл цаг хугацааны дараалал сэргэнэ",
+    note(s.shapes, 6.65, 5.65, 5.9, 1.35, "order_id нь хариулт хадгалагдсан дараалал. Түүгээр эрэмбэлэхэд цаг хугацааны дараалал сэргэнэ",
          15, rot=1.2, fill=MINT)
 
 
 def code_input(prs):
-    s = new_slide("Код · 2", "(бодлого, зөв/буруу) хосыг тоо болгох")
+    s = new_slide("Код 2", "Хариултыг загварын оролт болгох")
     ly = code_card(s, 0.85, 1.85, 7.6, """
 x = q + M * a               # M = 112
 
@@ -441,7 +378,7 @@ one_hot = F.one_hot(x, 2 * M)    # (B, T, 224)
 
 
 def code_model(prs, params=None):
-    s = new_slide("Код · 3", "DKT загвар: 10 мөр PyTorch")
+    s = new_slide("Код 3", "DKT загвар: 10 мөр PyTorch")
     ly = code_card(s, 0.85, 1.85, 8.6, """
 class DKT(nn.Module):
     def __init__(self, M, hidden=200, dropout=0.2):
@@ -456,18 +393,18 @@ class DKT(nn.Module):
         return self.out(self.drop(h)), state
 """)
     pin(s, ly(4), 9.45, 9.95, "мэдлэгийн вектор h", PEN, w=2.7)
-    pin(s, ly(5), 9.45, 9.95, "гаралт руу л", RED, w=2.7)
+    pin(s, ly(5), 9.45, 9.95, "гаралтын замд л", RED, w=2.7)
     pin(s, ly(6), 9.45, 9.95, "чадвар болгонд 1 logit", RED, w=2.7)
     pin(s, ly(10), 9.45, 9.95, "(B, T, M) logit", PEN, w=2.7)
-    txt = "Dropout-ийг зөвхөн h → y замд хэрэглэнэ; рекуррент холбоос эвдрэхгүй (өгүүллийн 3.3)"
+    txt = "Dropout-ийг зөвхөн h → y замд хэрэглэнэ. LSTM-ийн дотоод холбоос хөндөгдөхгүй (өгүүллийн 3.3)"
     note(s.shapes, 0.85, 5.55, 6.3, 1.45, txt, 15, rot=-1.2, fill=PAPER)
     note(s.shapes, 7.55, 5.55, 5.0, 1.45, f"{params:,} параметр".replace(",", " ") + "\nBKT-д 448" if params else
          "Параметрийн тоо\nBKT-д 448", 17, rot=1.5, bold_first=True)
 
 
 def code_loss(prs):
-    s = new_slide("Код · 4", "Алдагдлын функц: DKT-ийн гол санаа")
-    text(s.shapes, 0.8, 1.65, 11.7, 0.5, "Загвар алхам бүрт 112 таамаглал гаргадаг ч бид зөвхөн дараагийн бодлогын хариултыг мэднэ.", 17, GREY)
+    s = new_slide("Код 4", "Алдагдлын функц: DKT-ийн гол санаа")
+    text(s.shapes, 0.8, 1.65, 11.7, 0.5, "Загвар алхам бүрт 112 магадлал гаргадаг ч бид зөвхөн дараагийн бодлогын хариултыг мэднэ.", 17, GREY)
     ly = code_card(s, 0.85, 2.4, 8.9, """
 def dkt_loss(logits, q_next, a_next, mask):
     z = logits.gather(2, q_next.unsqueeze(-1)).squeeze(-1)
@@ -488,45 +425,27 @@ def dkt_loss(logits, q_next, a_next, mask):
 
 
 def code_train(prs):
-    s = new_slide("Код · 5", "Сургалт ба үнэлгээ")
-    ly = code_card(s, 0.85, 1.85, 8.9, """
+    s = new_slide("Код 5", "Сургалт ба early stopping")
+    ly = code_card(s, 0.85, 1.75, 9.0, """
 opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-for x, q, a, mask in batches(chunk(train), bs=100):
-    logits, _ = model(x)
-    loss, _ = dkt_loss(logits, q, a, mask)
-    opt.zero_grad(); loss.backward()
-    nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    opt.step()
-
-auc = roc_auc_score(*dkt_predict(model, val))
-if auc > best: best, best_state = auc, model.state_dict()
-""")
-    pin(s, ly(1), 9.75, 10.25, "200 алхмын цонх", PEN, w=2.4)
-    pin(s, ly(5), 9.75, 10.25, "градиент тэсрэхээс хамгаална", w=2.6)
-    pin(s, ly(8), 9.75, 10.25, "early stopping", PEN, w=2.4)
-    note(s.shapes, 0.85, 5.5, 5.6, 1.5, "Сургалтад урт дарааллыг 200 алхмаар хуваана", 15, rot=-1.5, fill=PAPER)
-    note(s.shapes, 6.85, 5.5, 5.7, 1.5, "Үнэлгээнд далд төлөвийг цонхноос цонх руу дамжуулна: суурь загваруудтай ижил зорилт",
-         15, rot=1.2, fill=MINT)
-
-
-def code_bkt(prs):
-    s = new_slide("Код · 6", "Суурь загвар BKT ба олдсон алдаа")
-    ly = code_card(s, 0.85, 1.85, 8.3, """
-def bkt_update(L, o, G, S):
-    p = L * (1 - S) + (1 - L) * G      # P(correct)
-    q = (1 - L) * (1 - G) + L * S      # P(wrong), not 1 - p
-    post = L * (1 - S) / p if o else L * S / q
-    return (p if o else q), post
-
-L = np.clip(post + (1 - post) * T, EPS, 1 - EPS)
-""")
-    pin(s, ly(2), 9.15, 9.65, "1 - p-г шууд тооцно", w=3.0)
-    pin(s, ly(6), 9.15, 9.65, "P(L) > 1 болохоос сэргийлнэ", w=3.0)
-    note(s.shapes, 0.85, 4.6, 5.8, 2.4,
-         "Олдсон алдаа\nP(L) ≈ 1 ба сурагч дараалан буруу бодоход бөөрөнхийлөлтийн алдаа алхам бүрт ~18 дахин өсч, P(L) > 1, p < 0 болж байсан",
-         15, rot=-1.5, fill=PINK, bold_first=True)
-    note(s.shapes, 7.05, 4.65, 5.5, 2.35, "Бусад суурь загвар\nMarginal: чадварын дундаж\nСүүлийн хариулт: параметргүй дүрэм\nPFA: логистик регресс",
-         15, rot=1.2, bold_first=True)
+for ep in range(1, epochs + 1):
+    for x, q, a, mask in batches(chunk(train), bs=100):
+        logits, _ = model(x)
+        loss, _ = dkt_loss(logits, q, a, mask)
+        opt.zero_grad(); loss.backward()
+        nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+    auc = roc_auc_score(*dkt_predict(model, val))
+    if auc > best: best, bad = auc, 0
+    else: bad += 1
+    if bad >= 4: break
+""", size=12.5)
+    pin(s, ly(2), 9.85, 10.35, "200 алхмаар хувааж", PEN, w=2.3)
+    pin(s, ly(6), 9.85, 10.35, "градиент тэсрэлтээс", w=2.3)
+    pin(s, ly(8), 9.85, 10.35, "validation AUC", PEN, w=2.3)
+    pin(s, ly(11), 9.85, 10.35, "4 эпох муу бол зогсоно", w=2.8)
+    note(s.shapes, 0.85, 5.75, 5.6, 1.25, "Хамгийн сайн validation AUC-тэй жинг хадгалж, эцэст нь буцааж ачаална", 15, rot=-1.5, fill=PAPER)
+    note(s.shapes, 6.85, 5.75, 5.7, 1.25, "Үнэлгээнд далд төлөвийг 200 алхмын хэсгүүдийн хооронд дамжуулна", 15, rot=1.2, fill=MINT)
 
 
 # ---------------------------------------------------------------- үр дүнгийн слайдууд (results.json-оос)
@@ -574,7 +493,7 @@ def legend(shapes, x, y, items):
 
 
 def result_e1(prs):
-    s = new_slide("Туршилт 1 · Давталт", "Зохиогчдын файл дээр давтахад")
+    s = new_slide("Туршилт 1", "Өгүүллийн үр дүнг давтах")
     paper(s.shapes, 0.85, 1.75, 7.6, 5.3, -0.8)
     A = R["A"]
     Y = bars(s.shapes, 1.65, 2.2, 6.5, 3.9, MODELS, [("", LGREY, [A[m] for m in MODELS])])
@@ -584,14 +503,14 @@ def result_e1(prs):
         rule(s.shapes, 1.65 + i * gw + 0.12, Y(pv), 1.65 + (i + 1) * gw - 0.12, Y(pv), RED, 2.5)
         hand(s.shapes, 1.65 + (i + 1) * gw - 0.2, Y(pv) - 0.3, 0.8, 0.4, f"{pv:.2f}", 22, RED, rot=-3)
     text(s.shapes, 1.25, 6.62, 7, 0.3, "Саарал = миний test AUC · улаан зураас = өгүүлэлд мэдээлсэн", 11.5, GREY)
-    note(s.shapes, 8.95, 1.8, 3.6, 2.3, f"DKT {A['DKT-LSTM']:.3f}\nөгүүлэлд 0.86. Давталт амжилттай.", 18, rot=2.5, bold_first=True)
+    note(s.shapes, 8.95, 1.8, 3.6, 2.3, f"DKT {A['DKT-LSTM']:.3f}\nөгүүлэлд 0.86. Үр дүн давтагдлаа.", 18, rot=2.5, bold_first=True)
     note(s.shapes, 8.95, 4.45, 3.6, 2.45,
-         f"BKT {A['BKT']:.3f}\nөгүүлэлд 0.67. Энгийн «сүүлийн хариултаа давтах» дүрэм ч {A['Сүүлийн хариулт']:.3f}",
+         f"BKT {A['BKT']:.3f}\nөгүүлэлд 0.67. Энэ файлд дараалсан хариултын 92% нь ижил чадвартай тул энгийн загварт ч хялбар",
          16, rot=-2, fill=PINK, bold_first=True)
 
 
 def result_e23(prs):
-    s = new_slide("Туршилт 2–3 · Цэвэр өгөгдөл ба эрэмбэ", "Жинхэнэ дарааллаар сургахад")
+    s = new_slide("Туршилт 2", "Цэвэр өгөгдөл дээр")
     paper(s.shapes, 0.85, 1.75, 8.2, 5.3, 0.6)
     B, S_, A = R["B"], R["B_sorted"], R["A"]
     bars(s.shapes, 1.65, 2.45, 7.1, 3.65, MODELS, [("B", PEN, [B[m] for m in MODELS]),
@@ -601,14 +520,14 @@ def result_e23(prs):
     best = max(("BKT", "PFA"), key=lambda k: B[k])
     d = lambda k: S_[k] - B[k]
     sg = lambda v: "±0.000" if abs(v) < 5e-4 else f"{v:+.3f}"
-    note(s.shapes, 9.5, 1.8, 3.1, 2.45, f"DKT {B['DKT-LSTM']:.3f}\nжинхэнэ дараалалд; {best} {B[best]:.3f}", 18, rot=2.5,
+    note(s.shapes, 9.5, 1.8, 3.1, 2.45, f"DKT {B['DKT-LSTM']:.3f}\nбүх загвараас өндөр хэвээр; дараагийнх нь {best} {B[best]:.3f}", 18, rot=2.5,
          bold_first=True, fill=BLUE_PALE)
-    note(s.shapes, 9.5, 4.6, 3.1, 2.3, f"Эрэмбэлэхэд\nDKT {sg(d('DKT-LSTM'))}, BKT {sg(d('BKT'))}, PFA {sg(d('PFA'))}", 16,
+    note(s.shapes, 9.5, 4.6, 3.1, 2.3, f"Чадвараар эрэмбэлэхэд\nDKT {sg(d('DKT-LSTM'))}, BKT {sg(d('BKT'))}, PFA {sg(d('PFA'))}: бараг нөлөөгүй", 16,
          rot=-2, bold_first=True)
 
 
 def result_plus(prs):
-    s = new_slide("Туршилт 4 · Сайжруулалт", "DKT+: таамаглалыг тогтворжуулах")
+    s = new_slide("Туршилт 3", "DKT+: таамаглалыг тогтворжуулах")
     ly = code_card(s, 0.85, 1.7, 9.4, """
 loss += lam_r * bce(y[t, q_t], a_t)               # recall the current answer
 d = y[:, 1:] - y[:, :-1]
@@ -617,7 +536,7 @@ loss += lam_1 * d.abs().mean() + lam_2 * d.pow(2).mean()   # smooth
     pin(s, ly(0), 10.25, 10.75, "саяхны хариулт", w=2.0)
     pin(s, ly(2), 10.25, 10.75, "жигд таамаглал", PEN, w=2.0)
     P = R["plus"]
-    specs = [("test AUC", "AUC", "их = сайн", 3), ("долгионтолт w1", "Долгионтолт", "бага = сайн", 4), ("нийцэл", "Нийцэл", "их = сайн", 3)]
+    specs = [("test AUC", "AUC", "их = сайн", 3), ("долгионтолт w1", "Хэлбэлзэл", "бага = сайн", 4), ("нийцэл", "Нийцэл", "их = сайн", 3)]
     for j, (key, name, hint, dp) in enumerate(specs):
         x = 0.9 + j * 4.15
         paper(s.shapes, x, 3.15, 3.75, 3.85, (-1.5, 1, -0.8)[j])
@@ -635,7 +554,7 @@ loss += lam_1 * d.abs().mean() + lam_2 * d.pow(2).mean()   # smooth
 
 
 def result_size(prs):
-    s = new_slide("Туршилт 6 · Өгөгдлийн хэмжээ", "DKT-д хэр их өгөгдөл хэрэгтэй вэ?")
+    s = new_slide("Туршилт 4", "DKT-д хэр их өгөгдөл хэрэгтэй вэ?")
     paper(s.shapes, 0.85, 1.75, 8.3, 5.3, -0.6)
     C = R["curve"]
     xs = [c["хариулт"] for c in C]
@@ -673,23 +592,23 @@ def result_size(prs):
     msg = (f"{cross['хариулт'] / 1000:.0f} мянган хариултаас\nDKT нь BKT, PFA-г давсан" if cross
            else "Энэ өгөгдөлд DKT\nBKT, PFA-г давсангүй")
     note(s.shapes, 9.6, 1.8, 3.0, 2.45, msg, 18, rot=2.5, bold_first=True)
-    note(s.shapes, 9.6, 4.6, 3.0, 2.3, "pimath.mn\nэхлээд BKT/PFA, өгөгдөл хуримтлагдсаны дараа DKT", 17, rot=-2,
+    note(s.shapes, 9.6, 4.6, 3.0, 2.3, "pimath.mn-д\nэхлээд BKT/PFA, өгөгдөл хуримтлагдсаны дараа DKT", 17, rot=-2,
          fill=MINT, bold_first=True)
 
 
 def demo_slide(prs, img=os.path.join(HERE, "demo_shot.png")):
-    s = new_slide("Амьд demo", "Загвараа яг одоо ажиллуулъя")
-    ly = code_card(s, 0.85, 1.75, 6.3, """
-ck = torch.load("dkt_demo.pt")
+    s = new_slide("Шууд demo", "Загвараа одоо ажиллуулъя")
+    code_card(s, 0.85, 1.75, 6.3, """
 model.load_state_dict(ck["state"])
 
 def knowledge(history):
-    q = torch.tensor([idx(n) for n, _ in history])
-    a = torch.tensor([c for _, c in history])
-    logits, _ = model((q + M * a).unsqueeze(0))
-    return torch.sigmoid(logits)[0]
+    q = torch.tensor([idx(name) for name, _ in history])
+    a = torch.tensor([ok for _, ok in history])
+    x = q + M * a                      # 1. хос -> тоо
+    logits, _ = model(x.unsqueeze(0))  # 2. LSTM
+    return torch.sigmoid(logits)[0]    # 3. магадлал
 
-student = [("Addition and Subtraction Integers", 1)] * 3 \
+student = [("Addition and Subtraction Integers", 1)] * 3 \\
         + [("Addition and Subtraction Fractions", 0)] * 3
 show(student)
 """, size=11.5)
@@ -698,33 +617,31 @@ show(student)
         s.shapes.add_picture(img, Inches(7.6), Inches(1.85), width=Inches(4.8))
     else:
         text(s.shapes, 7.6, 3.3, 4.8, 0.5, "[demo-ийн гаралт]", 16, GREY, align=PP_ALIGN.CENTER)
-    note(s.shapes, 7.45, 5.6, 5.1, 1.4, "Сургалтгүй, секундэд ажиллана. Чадвар, 1/0-ийг өөрчлөөд дахин ажиллуулахад таамаглал шууд өөрчлөгдөнө",
+    note(s.shapes, 7.45, 5.6, 5.1, 1.4, "Сургалт хийхгүй, секундэд ажиллана. Хариултыг өөрчлөөд дахин ажиллуулахад таамаглал шууд өөрчлөгдөнө",
          14, rot=-1.5, fill=MINT)
 
 
 def conclusion(prs, items):
-    s = new_slide("Дүгнэлт", "Юу сурсан бэ?")
-    paper(s.shapes, 0.85, 1.75, 11.6, 5.3, -0.5)
-    y = 2.15
+    s = new_slide("Дүгнэлт", "Юу мэдсэн бэ?")
+    paper(s.shapes, 0.85, 1.7, 11.6, 4.3, -0.5)
+    y = 2.0
     for item in items:
         mark(s.shapes, True, 1.2, y - 0.02, 0.42)
-        text(s.shapes, 1.85, y, 10.3, 1.0, item, 17, INK)
-        y += 1.2
-
+        text(s.shapes, 1.85, y, 10.3, 0.9, item, 16.5, INK)
+        y += 0.98
+    text(s.shapes, 0.85, 6.3, 6.0, 0.6, "Асуулт байна уу?", 30, INK, bold=True)
+    hand(s.shapes, 6.0, 6.35, 6.0, 0.55, "Анхаарал тавьсанд баярлалаа", 26, PEN, rot=-2)
+    text(s.shapes, 0.85, 6.95, 11.6, 0.3, "github.com/mrbuus/Machine-Learning · Bie_daalt/Bie_daalt2", 11.5, GREY)
 
 cover(prs)
 problem(prs)
 model(prs)
 data_source(prs)
-data_finding(prs)
-big_first_line(prs.slides[-1])
 code_data(prs)
 code_input(prs)
 code_model(prs, R["params"] if R else None)
 code_loss(prs)
 code_train(prs)
-code_bkt(prs)
-experiments(prs)
 if R:
     result_e1(prs)
     result_e23(prs)
@@ -733,7 +650,6 @@ if R:
     demo_slide(prs)
     CONCL = os.path.join(HERE, "conclusion.json")
     conclusion(prs, json.load(open(CONCL, encoding="utf-8")) if os.path.exists(CONCL) else ["[дүгнэлт]"])
-closing(prs)
 out = os.path.join(HERE, "DKT_presentation.pptx")
 prs.save(out)
 print(out, f"{os.path.getsize(out) / 1024:.0f} KB")
