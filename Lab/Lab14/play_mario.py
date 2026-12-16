@@ -3,11 +3,13 @@
 # python play_mario.py 8-4 1-1         # songoson uyeud, all = 32 uye, 8 = 8-r yortontsiin 4 uye
 # python play_mario.py 8-4 --noops 5   # togtmol ehlel (0..30), --fps 30 udaan, --weights busad .pt
 # Tovchluur: q garah, n daraagiin uye, space tur zogsooh
-import argparse, os, sys, time
+import argparse, contextlib, io, os, sys, time, warnings
+warnings.filterwarnings("ignore")  # gym 0.26-giin huuchirsan gesen anhaaruulguud
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)  # VS Code-oos ali ch havtasnaas ajilluulahad mario_parallel-iig olno
 import cv2, numpy as np, torch
-import mario_parallel as M
+with contextlib.redirect_stderr(io.StringIO()):  # gym import hiihed hevledeg "unmaintained" banner
+    import mario_parallel as M
 
 p = argparse.ArgumentParser()
 p.add_argument("stages", nargs="*")
