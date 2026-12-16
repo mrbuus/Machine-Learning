@@ -109,8 +109,14 @@ else:
     while True:
         try:
             text = input("\nҮе (жишээ: 8-4, 1-1 2-3, 8 = 8-р ертөнц, all = бүгд, q = гарах): ").strip()
-        except EOFError:
+        except (EOFError, KeyboardInterrupt):  # Ctrl+C asuult deer: garna
+            print()
             break
         if text.lower() in ("q", "quit", "exit", ""):
             break
-        run(parse(text))
+        try:
+            run(parse(text))
+        except KeyboardInterrupt:  # Ctrl+C toglolt deer: zogsoood dahin asuuna
+            cv2.destroyAllWindows()
+            cv2.waitKey(1)
+            print("\nзогсоосон")
